@@ -2,6 +2,9 @@ const { Client, GatewayIntentBits, Partials } = require("discord.js");
 const config = require("./config");
 const { loadCommands } = require("./handlers/loadCommands");
 const { loadEvents } = require("./handlers/loadEvents");
+const { startRenderKeepAlive } = require("./utils/renderKeepAlive");
+
+const keepAlive = startRenderKeepAlive();
 
 const client = new Client({
   intents: [
@@ -49,6 +52,8 @@ client.login(config.token).catch((err) => {
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
     console.log(`\n${signal} recibido, cerrando...`);
-    client.destroy().finally(() => process.exit(0));
+    Promise.allSettled([client.destroy(), keepAlive?.close()]).finally(() =>
+      process.exit(0)
+    );
   });
 }

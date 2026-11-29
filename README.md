@@ -54,8 +54,11 @@ npm run dev
 | `TWEET_CHECK_MINUTES`   | ✅ Sí       | Cada cuántos minutos se revisa `x.com/traviatitatan` mientras haya tweets pendientes.            |
 | `STOCK_CHECK_MINUTES`   | ✅ Sí       | Cada cuántos minutos se revisa el stock de Otokonoko y Astrovials.                               |
 | `STOCK_SUMMARY_TZ`      | ➖ No       | Zona horaria IANA para los resúmenes de viales ingresados (diario, semanal y mensual). Por defecto `America/Argentina/Buenos_Aires`. |
+| `SELF_PING_URL`         | ➖ No       | URL pública alternativa para el auto-ping en Render; por defecto usa `RENDER_EXTERNAL_URL`.       |
 
-Los IDs de canales, roles y emojis están en `config/ids.json`, versionado en el repositorio. Los IDs de los mensajes de autoasignación se guardan en `data/autoroles.json`, que también se versiona. `.env` solo guarda el token, el servidor de comandos, la carpeta de estado, el usuario de Twitter, los intervalos y la zona horaria.
+Los IDs de canales, roles y emojis están en `config/ids.json`, versionado en el repositorio. Los IDs de los mensajes de autoasignación se guardan en `data/autoroles.json`, que también se versiona. `.env` guarda el token, el servidor de comandos, la carpeta de estado, el usuario de Twitter, los intervalos, la zona horaria y, opcionalmente, `SELF_PING_URL`.
+
+En Render, con `RENDER=true` y el `PORT` que asigna la plataforma, el bot expone `GET /health` y se hace un auto-ping cada 30 segundos si está definida `RENDER_EXTERNAL_URL` o `SELF_PING_URL`. Fuera de Render esta funcionalidad queda desactivada.
 
 `config/index.js` carga `.env` y `config/ids.json` una sola vez y valida al arrancar que no falte `TOKEN`, `TWEET_USER_ID`, `TWEET_CHECK_MINUTES` ni `STOCK_CHECK_MINUTES`, que `GUILD_ID` y `TWEET_USER_ID` sean IDs de Discord válidos y que los intervalos sean enteros positivos.
 
@@ -132,7 +135,7 @@ Cuando une misma persona envía el mismo contenido (texto y adjuntos idénticos)
 
 ## 🪪 Verificación por ticket
 
-El sistema de verificación por ticket está **deshabilitado por defecto** (`VERIFICATION_ENABLED=false`). El código del panel, los tickets temporales, los vencimientos y los logs se conserva en `services/verificaciones.js`, `services/verificar.js` e `interactions/verificacion.js` para poder reactivarlo en el futuro con `VERIFICATION_ENABLED=true`.
+El sistema de verificación por ticket está **deshabilitado por defecto** (`VERIFICATION_ENABLED=false`). El código del panel, los tickets temporales, los vencimientos y los logs se conserva en `services/verificaciones.js` e `interactions/verificacion.js` para poder reactivarlo en el futuro con `VERIFICATION_ENABLED=true`.
 
 <br>
 
@@ -193,7 +196,6 @@ services/
   logs.js                Registro de mensajes, voz y miembros en el canal de logs
   spam.js                Detección de spam repetido, borrado, enjaulamiento y aviso al staff
   travestir.js           Asignación del rol traviatense
-  verificar.js           Asignación del rol 100kg y anuncio en el canal general (deshabilitado)
   verificaciones.js      Panel, tickets temporales, vencimiento y logs de verificación (deshabilitado)
   tweets.js              Detección de tweets publicados y respuesta en el canal
 data/
@@ -212,6 +214,7 @@ ui/
   stockNotify.js         Botones compartidos de suscripción a stock
 utils/
   async.js               sleep y singleFlight para tareas concurrentes
+  renderKeepAlive.js     Endpoint de salud y auto-ping para Render
   command.js             Wrapper de comandos (guild, roles y handler)
   punishments.js         Flujo compartido de castigos con roles
   discord.js             Timestamps, canales y anuncios compartidos

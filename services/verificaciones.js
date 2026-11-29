@@ -11,7 +11,7 @@ const {
 const config = require("../config");
 const store = require("../lib/store");
 const { singleFlight } = require("../utils/async");
-const { getTextChannel, timestamp } = require("../utils/discord");
+const { getTextChannel, sendToChannel, timestamp } = require("../utils/discord");
 const { isStaff } = require("../utils/permissions");
 const { every } = require("../utils/time");
 
@@ -58,7 +58,6 @@ const expireDm = (retryAt) =>
 let state = loadState();
 let logs = loadLogs();
 const creating = new Set();
-const expectedRoleChanges = new Set();
 
 function loadState() {
   const raw = STATE.load({});
@@ -305,25 +304,6 @@ function cleanupCooldowns() {
   }
 
   return changed;
-}
-
-function expectRoleChange(userId) {
-  expectedRoleChanges.add(userId);
-  const timer = setTimeout(() => {
-    expectedRoleChanges.delete(userId);
-  }, 15000);
-  timer.unref?.();
-}
-
-function clearExpectedRoleChange(userId) {
-  expectedRoleChanges.delete(userId);
-}
-
-function consumeExpectedRoleChange(userId) {
-  if (!expectedRoleChanges.has(userId)) return false;
-
-  expectedRoleChanges.delete(userId);
-  return true;
 }
 
 function logVerification({
@@ -713,15 +693,12 @@ async function acceptTicket(interaction, channelId) {
   const alreadyVerified = member.roles.cache.has(VERIFIED_ROLE);
 
   if (!alreadyVerified) {
-    expectRoleChange(member.id);
-
     try {
       await member.roles.add(
         VERIFIED_ROLE,
         `Verificación aprobada por ${interaction.user.tag}`
       );
     } catch (err) {
-      clearExpectedRoleChange(member.id);
       console.error(`${TAG} ⚠️ no pude asignar el rol 100kg: ${err.message}`);
       await respond(
         interaction,
@@ -739,11 +716,27 @@ async function acceptTicket(interaction, channelId) {
     channelId: ticket.channelId
   });
 
+  let announced = true;
+  if (!alreadyVerified) {
+    try {
+      await sendToChannel(interaction.client, config.channels.general, {
+        content: `✅ <@${member.id}> se ha verificado y ahora tiene acceso a los canales NSFW.`
+      });
+    } catch (err) {
+      announced = false;
+      console.error(
+        `${TAG} ⚠️ no pude anunciar a ${member.user.tag}: ${err.message}`
+      );
+    }
+  }
+
   await respond(
     interaction,
     alreadyVerified
       ? "✅ Solicitud aceptada. La persona ya estaba verificada."
-      : "✅ Solicitud aceptada. El anuncio se publicará en el canal general."
+      : announced
+        ? "✅ Solicitud aceptada. El anuncio se publicó en el canal general."
+        : "✅ Solicitud aceptada, pero no pude anunciarla en el canal general."
   );
 
   try {
@@ -896,7 +889,6 @@ module.exports = {
   cancelTicket,
   cancelTicketsForUser,
   logVerification,
-  consumeExpectedRoleChange,
   isStaff,
   start
 };

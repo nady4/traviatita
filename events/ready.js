@@ -6,7 +6,6 @@ const resumenes = require("../services/resumenes");
 const hormonas = require("../services/hormonas");
 const miembros = require("../services/miembros");
 const travestir = require("../services/travestir");
-const verificar = require("../services/verificar");
 const verificaciones = require("../services/verificaciones");
 const tweets = require("../services/tweets");
 const autoroles = require("../services/autoroles");
@@ -26,7 +25,6 @@ module.exports = {
     miembros.start(client);
     travestir.start(client);
     if (config.verificationEnabled) {
-      verificar.start(client);
       verificaciones.start(client);
     }
     tweets.start(client);

@@ -9,7 +9,6 @@ const config = require("../config");
 const { adminRoleIds, hasAdminRole } = require("./permissions");
 const desenjaular = require("../commands/desenjaular");
 const travestir = require("../services/travestir");
-const verificar = require("../services/verificar");
 
 test("200kg and 500kg share the privileged command role check", () => {
   assert.deepEqual(adminRoleIds(), [
@@ -39,7 +38,6 @@ test("200kg and 500kg share the privileged command role check", () => {
     member: { roles: { cache: new Set([config.roles.admin500kg]) } }
   };
   assert.equal(travestir.canUse(member500kg), true);
-  assert.equal(verificar.canUse(member500kg), true);
 });
 
 test("500kg can pass the actual desenjaular command role gate", async () => {
