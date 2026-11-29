@@ -32,6 +32,10 @@ function prune(entries, now = Date.now()) {
   return entries.filter((entry) => now - entry.at < SPAM_TIME_WINDOW);
 }
 
+function meetsSpamThreshold(entries) {
+  return new Set(entries.map((entry) => entry.channelId)).size >= SPAM_THRESHOLD;
+}
+
 function cut(text, max = CONTENT_LIMIT) {
   const value = String(text ?? "");
   return value.length <= max ? value : `${value.slice(0, max - 1)}…`;
@@ -113,7 +117,7 @@ function spamEmbed(message, entries, deleted, jailed) {
     .setColor(0xff4444)
     .setDescription(
       `<@${message.author.id}> envió ${entries.length} mensajes repetidos ` +
-        `en menos de ${SPAM_TIME_WINDOW / 1000} segundos.`
+        `en ${channels.length} canales distintos en menos de ${SPAM_TIME_WINDOW / 1000} segundos.`
     )
     .addFields(
       {
@@ -176,7 +180,7 @@ async function onMessage(message) {
   while (list.length > MAX_ENTRIES_PER_KEY) list.shift();
   recent.set(key, list);
 
-  if (list.length < SPAM_THRESHOLD) return;
+  if (!meetsSpamThreshold(list)) return;
   if (list.some((entry) => entry.notified)) return;
 
   for (const entry of list) entry.notified = true;
@@ -206,4 +210,10 @@ function start(client) {
   console.log(`${TAG} ✅ anti-spam activo (avisa en <#${CHANNEL_STAFF}>)`);
 }
 
-module.exports = { start, onMessage, SPAM_THRESHOLD, SPAM_TIME_WINDOW };
+module.exports = {
+  start,
+  onMessage,
+  SPAM_THRESHOLD,
+  SPAM_TIME_WINDOW,
+  meetsSpamThreshold
+};

@@ -22,7 +22,9 @@ const UNICODE_EMOJI = {
   biohazard: "☣️",
   radioactive: "☢️",
   mobile_phone_off: "📴",
-  black_heart: "🖤"
+  black_heart: "🖤",
+  mag: "🔎",
+  ribbon: "🎀"
 };
 
 function unicodeEmoji(shortcode) {
@@ -40,17 +42,38 @@ function unicodeEmoji(shortcode) {
   return emoji;
 }
 
-const GROUPS = config.roleGroups.map((group) => ({
-  ...group,
-  roles: group.roles.map((role) => ({
-    ...role,
-    emoji: unicodeEmoji(role.emoji)
-  }))
-}));
+let GROUPS = [];
+let TRACKED_ROLE_IDS = new Set();
 
-const TRACKED_ROLE_IDS = new Set(
-  GROUPS.flatMap((group) => group.roles.map((role) => role.id))
-);
+async function ensureConfiguredRoles(guild) {
+  const roles = config.roleGroups.flatMap((group) => group.roles ?? [])
+    .filter((role) => role.createIfMissing);
+  if (roles.length === 0) return;
+
+  const fetchedRoles = await guild.roles.fetch();
+  for (const role of roles) {
+    const existing = fetchedRoles.find(
+      (candidate) => candidate.name.toLowerCase() === role.name.toLowerCase()
+    );
+    const resolved = existing ?? await guild.roles.create({ name: role.name });
+    role.id = resolved.id;
+    if (!existing) fetchedRoles.set(resolved.id, resolved);
+  }
+}
+
+function buildGroups() {
+  GROUPS = config.roleGroups.map((group) => ({
+    ...group,
+    roles: group.roles.map((role) => ({
+      ...role,
+      emoji: unicodeEmoji(role.emoji)
+    }))
+  }));
+
+  TRACKED_ROLE_IDS = new Set(
+    GROUPS.flatMap((group) => group.roles.map((role) => role.id))
+  );
+}
 
 const ID_STORE = store.create("autoroles.json", TAG, { dir: store.repoDataDir() });
 let savedIds = ID_STORE.load({});
@@ -144,7 +167,7 @@ function matchesGroup(message, group) {
   return (message.embeds ?? []).some(
     (embed) =>
       normalizeText(embed.title) === normalizeText(group.title) &&
-      group.roles.every((role) => matchesRoleLine(embed.description, role))
+      group.roles.some((role) => matchesRoleLine(embed.description, role))
   );
 }
 
@@ -230,6 +253,8 @@ async function ensureMessage(client, channel, group) {
 
 const ensureAll = singleFlight(async (client) => {
   const channel = await getTextChannel(client, config.channels.roles);
+  await ensureConfiguredRoles(channel.guild);
+  buildGroups();
 
   await ensureMemberCache(channel.guild).catch((err) => {
     console.error(
@@ -443,6 +468,8 @@ async function applyReaction(reaction, user, add) {
 }
 
 function start(client) {
+  buildGroups();
+
   client.on("messageReactionAdd", (reaction, user) => {
     applyReaction(reaction, user, true).catch((err) => {
       console.error(`${TAG} ⚠️ error al asignar:`, err.message);
@@ -490,4 +517,11 @@ function start(client) {
   console.log(`${TAG} ✅ autoasignación de roles por reacción activa`);
 }
 
-module.exports = { start, ensureAll, GROUPS };
+module.exports = {
+  start,
+  ensureAll,
+  ensureConfiguredRoles,
+  get GROUPS() {
+    return GROUPS;
+  }
+};
