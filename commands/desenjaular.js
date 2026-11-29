@@ -83,9 +83,7 @@ module.exports = defineCommand({
     const payloads = [
       {
         channelId: CHANNEL_GENERAL,
-        content:
-          `🔓 <@${member.id}> ha sido desenjaulade y recuperó el acceso al servidor. ` +
-          "Si necesita el acceso a los canales NSFW, tiene que volver a verificarse."
+        content: `🔓 <@${member.id}> ha sido desenjaulade y recuperó el acceso al servidor. `
       },
       {
         channelId: CHANNEL_JAULA,
