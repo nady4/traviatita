@@ -37,3 +37,37 @@ test("stats limita la espera por miembros y responde si la carga falla", async (
   assert.equal(replies.length, 1);
   assert.match(replies[0], /No pude calcular las estadísticas/);
 });
+
+test("stats cierra la respuesta diferida si falla editReply", async () => {
+  const followUps = [];
+  const deletions = [];
+  const interaction = {
+    inGuild: () => true,
+    deferReply: async () => {},
+    guild: {
+      id: "guild-id-edit-fail",
+      members: {
+        fetch: async () => {
+          throw new Error("timeout");
+        }
+      }
+    },
+    editReply: async () => {
+      throw new Error("edit failed");
+    },
+    followUp: async (payload) => followUps.push(payload),
+    deleteReply: async () => deletions.push(true)
+  };
+
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    await stats.execute(interaction);
+  } finally {
+    console.error = originalError;
+  }
+
+  assert.equal(followUps.length, 1);
+  assert.match(followUps[0].content, /No pude calcular las estadísticas/);
+  assert.equal(deletions.length, 1);
+});

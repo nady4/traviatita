@@ -6,6 +6,7 @@ const otokonoko = require("../services/otokonoko");
 const astrovials = require("../services/astrovials");
 const { timestamp } = require("../utils/discord");
 const { defineCommand } = require("../utils/command");
+const { editDeferredReply } = require("../utils/interactionResponse");
 
 const TAG = "📊 [stats]";
 const CACHE_MS = 60_000;
@@ -154,13 +155,17 @@ module.exports = defineCommand({
     await interaction.deferReply();
     try {
       const stats = await memberStats(interaction.guild);
-      await interaction.editReply({
-        embeds: [buildEmbed(interaction.guild, stats)]
-      });
+      await editDeferredReply(
+        interaction,
+        { embeds: [buildEmbed(interaction.guild, stats)] },
+        TAG
+      );
     } catch (err) {
       console.error(`${TAG} ⚠️ ${err.message}`);
-      await interaction.editReply(
-        "❌ No pude calcular las estadísticas. Probá de nuevo en unos segundos."
+      await editDeferredReply(
+        interaction,
+        "❌ No pude calcular las estadísticas. Probá de nuevo en unos segundos.",
+        TAG
       );
     }
   }

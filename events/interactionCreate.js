@@ -1,5 +1,6 @@
 const { Events, MessageFlags } = require("discord.js");
 const config = require("../config");
+const { editDeferredReply } = require("../utils/interactionResponse");
 
 const interactions = {
   dias: require("../interactions/dias"),
@@ -50,7 +51,9 @@ module.exports = {
         flags: MessageFlags.Ephemeral
       };
 
-      if (interaction.replied || interaction.deferred) {
+      if (interaction.deferred) {
+        await editDeferredReply(interaction, payload, `⚠️ [interacción] ${id}`);
+      } else if (interaction.replied) {
         await interaction.followUp(payload).catch(() => {});
       } else {
         await interaction.reply(payload).catch(() => {});
