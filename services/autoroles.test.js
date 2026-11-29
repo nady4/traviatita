@@ -26,9 +26,10 @@ test("identity role message keeps chaser and femboy below cis", () => {
   );
 });
 
-test("configured identity roles are created only when absent", async () => {
+test("configured identity roles reuse existing IDs without creating roles", async () => {
   const roles = new Map();
   roles.find = (callback) => [...roles.values()].find(callback);
+  const created = [];
   const guild = {
     roles: {
       async fetch() {
@@ -36,6 +37,7 @@ test("configured identity roles are created only when absent", async () => {
       },
       async create(options) {
         const role = { id: `role-${roles.size + 1}`, name: options.name };
+        created.push(role);
         roles.set(role.id, role);
         return role;
       }
@@ -45,16 +47,15 @@ test("configured identity roles are created only when absent", async () => {
   await ensureConfiguredRoles(guild);
   await ensureConfiguredRoles(guild);
 
+  assert.deepEqual(created, []);
   assert.deepEqual(
-    [...roles.values()].map((role) => role.name),
-    ["chaser", "femboy"]
-  );
-  assert.deepEqual(
-    config.roleGroups
-      .find((group) => group.id === "identidad")
-      .roles.filter((role) => role.createIfMissing)
-      .map((role) => role.id),
-    ["role-1", "role-2"]
+    config.roleGroups.find((group) => group.id === "identidad").roles
+      .filter((role) => ["chaser", "femboy"].includes(role.name))
+      .map(({ name, id, createIfMissing }) => ({ name, id, createIfMissing })),
+    [
+      { name: "chaser", id: "1576453784685641779", createIfMissing: undefined },
+      { name: "femboy", id: "1576453786245922856", createIfMissing: undefined }
+    ]
   );
 });
 
