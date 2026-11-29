@@ -1,5 +1,6 @@
-const { Events } = require("discord.js");
+const { Events, REST } = require("discord.js");
 const config = require("../config");
+const { registerCommands } = require("../utils/registerCommands");
 const otokonoko = require("../services/otokonoko");
 const astrovials = require("../services/astrovials");
 const resumenes = require("../services/resumenes");
@@ -16,8 +17,19 @@ module.exports = {
   name: Events.ClientReady,
   once: true,
 
-  execute(client) {
+  async execute(client) {
     console.log(`${client.user.tag} conectada 🫪`);
+    try {
+      await registerCommands({
+        rest: new REST().setToken(config.token),
+        applicationId: client.application.id,
+        guildId: config.guildId,
+        commands: client.commands.map((command) => command.data.toJSON())
+      });
+    } catch (err) {
+      console.error(`⚠️ [comandos] no pude sincronizar comandos: ${err.message}`);
+    }
+
     otokonoko.start(client);
     astrovials.start(client);
     resumenes.start(client);

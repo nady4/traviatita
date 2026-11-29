@@ -23,7 +23,7 @@ npm run deploy   # registra los slash commands
 npm start
 ```
 
-> 📌 `npm run deploy` hay que correrlo al menos una vez y cada vez que cambie la definición de un comando. Con `GUILD_ID` definido, los comandos se registran en ese servidor y se actualizan al instante; además se eliminan los comandos globales para evitar duplicados. Sin `GUILD_ID`, se registran globalmente y pueden tardar hasta una hora en propagarse.
+> 📌 El bot sincroniza los slash commands al conectarse. Con `GUILD_ID` definido, se registran en ese servidor y se actualizan al instante; además se eliminan los comandos globales obsoletos (Discord puede tardar hasta una hora en ocultarlos del cliente). Sin `GUILD_ID`, se registran globalmente y pueden tardar hasta una hora en propagarse. `npm run deploy` permite sincronizarlos manualmente sin esperar a reiniciar el bot.
 
 Para desarrollo con recarga automática:
 
@@ -39,7 +39,7 @@ npm run dev
 | ------------------- | ------------------------------------------------------ |
 | ▶️ `npm start`      | Inicia el bot.                                         |
 | 🔄 `npm run dev`    | Inicia el bot con recarga automática (`node --watch`). |
-| ⏭️ `npm run deploy` | Registra los slash commands en Discord.                |
+| ⏭️ `npm run deploy` | Sincroniza manualmente los slash commands en Discord.   |
 
 <br>
 
