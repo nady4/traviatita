@@ -119,6 +119,19 @@ module.exports = defineCommand({
     console.log(
       `⬇️ [descender] ${interaction.user.tag} descendió a ${member.user.tag} a ${nextLabel}`
     );
+    try {
+      await interaction.channel.send({
+        content: `⬇️ <@${member.id}> ha sido descendide a ${
+          nextRole ? `<@&${nextRole}>` : "sin rol"
+        }.`,
+        allowedMentions: {
+          users: [member.id],
+          roles: nextRole ? [nextRole] : []
+        }
+      });
+    } catch (err) {
+      console.error(`⬇️ [descender] ⚠️ no pude publicar el anuncio: ${err.message}`);
+    }
     await editDeferredReply(
       interaction,
       `⬇️ Descendiste a <@${member.id}> a ${nextLabel}.`,

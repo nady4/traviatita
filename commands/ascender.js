@@ -117,6 +117,17 @@ module.exports = defineCommand({
     console.log(
       `⬆️ [ascender] ${interaction.user.tag} ascendió a ${member.user.tag} a ${nextLabel}`
     );
+    try {
+      await interaction.channel.send({
+        content: `⬆️ <@${member.id}> ha sido ascendide a <@&${nextRole}>.`,
+        allowedMentions: {
+          users: [member.id],
+          roles: [nextRole]
+        }
+      });
+    } catch (err) {
+      console.error(`⬆️ [ascender] ⚠️ no pude publicar el anuncio: ${err.message}`);
+    }
     await editDeferredReply(
       interaction,
       `⬆️ Ascendiste a <@${member.id}> a ${nextLabel}.`,

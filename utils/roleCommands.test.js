@@ -12,6 +12,7 @@ const { loadCommands } = require("../handlers/loadCommands");
 function makeInteraction(targetRoles, { failEditReply = false } = {}) {
   const changes = [];
   const deletions = [];
+  const announcements = [];
   const replies = [];
   const followUps = [];
   const member = {
@@ -33,6 +34,7 @@ function makeInteraction(targetRoles, { failEditReply = false } = {}) {
   return {
     changes,
     deletions,
+    announcements,
     followUps,
     member,
     replies,
@@ -41,6 +43,11 @@ function makeInteraction(targetRoles, { failEditReply = false } = {}) {
       user: { id: "actor", tag: "actor#0001" },
       member: { roles: { cache: new Set([config.roles.admin200kg]) } },
       inGuild: () => true,
+      channel: {
+        async send(payload) {
+          announcements.push(payload);
+        }
+      },
       options: { getMember: () => member },
       async reply(payload) {
         replies.push(payload);
@@ -77,6 +84,20 @@ test("ascender gives 100kg to a member without a kg role", async () => {
   assert.match(replies.at(-1), /a 100kg/);
 });
 
+test("ascender anuncia en el canal el rol asignado", async () => {
+  const { announcements, interaction } = makeInteraction([]);
+  await loadCommands().get("ascender").execute(interaction);
+
+  assert.equal(
+    announcements[0].content,
+    `⬆️ <@target> ha sido ascendide a <@&${config.roles.verificado100kg}>.`
+  );
+  assert.deepEqual(announcements[0].allowedMentions, {
+    users: ["target"],
+    roles: [config.roles.verificado100kg]
+  });
+});
+
 test("ascender replaces 100kg with 150kg", async () => {
   const { changes, interaction, member } = makeInteraction([
     config.roles.verificado100kg
@@ -105,6 +126,22 @@ test("descender replaces 150kg with 100kg", async () => {
   ]);
 });
 
+test("descender anuncia en el canal el rol asignado", async () => {
+  const { announcements, interaction } = makeInteraction([
+    config.roles.admin150kg
+  ]);
+  await loadCommands().get("descender").execute(interaction);
+
+  assert.equal(
+    announcements[0].content,
+    `⬇️ <@target> ha sido descendide a <@&${config.roles.verificado100kg}>.`
+  );
+  assert.deepEqual(announcements[0].allowedMentions, {
+    users: ["target"],
+    roles: [config.roles.verificado100kg]
+  });
+});
+
 test("descender removes 100kg", async () => {
   const { changes, interaction, member, replies } = makeInteraction([
     config.roles.verificado100kg
@@ -114,6 +151,22 @@ test("descender removes 100kg", async () => {
   assert.equal(member.roles.cache.has(config.roles.verificado100kg), false);
   assert.deepEqual(changes, [["remove", config.roles.verificado100kg]]);
   assert.match(replies.at(-1), /sin rol/);
+});
+
+test("descender anuncia en el canal cuando quita el último rol de kg", async () => {
+  const { announcements, interaction } = makeInteraction([
+    config.roles.verificado100kg
+  ]);
+  await loadCommands().get("descender").execute(interaction);
+
+  assert.equal(
+    announcements[0].content,
+    "⬇️ <@target> ha sido descendide a sin rol."
+  );
+  assert.deepEqual(announcements[0].allowedMentions, {
+    users: ["target"],
+    roles: []
+  });
 });
 
 for (const commandName of ["ascender", "descender"]) {
