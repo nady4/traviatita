@@ -7,8 +7,11 @@ const { adminRoleIds } = require("../utils/permissions");
 const ADMIN_ROLES = adminRoleIds();
 const ROLE_TRAVIATENSE = roles.traviatense;
 const ROLE_100KG = roles.verificado100kg;
+const ROLE_150KG = roles.admin150kg;
+const ROLE_200KG = roles.admin200kg;
+const ROLE_500KG = roles.admin500kg;
 const ROLE_PRESO = roles.preso;
-const CHANNEL_GENERAL = channels.general;
+const ROLE_CUCK = roles.cuck;
 const CHANNEL_JAULA = channels.jaula;
 
 module.exports = defineCommand({
@@ -34,16 +37,21 @@ module.exports = defineCommand({
       tag: "🔒 [enjaular]",
       reasonPrefix: "Enjaulado",
       roleId: ROLE_PRESO,
-      rolesToRemove: [ROLE_TRAVIATENSE, ROLE_100KG],
+      rolesToRemove: [
+        ROLE_CUCK,
+        ROLE_TRAVIATENSE,
+        ROLE_100KG,
+        ROLE_150KG,
+        ROLE_200KG,
+        ROLE_500KG
+      ],
       announcements: (member) => [
         {
-          channelId: CHANNEL_GENERAL,
           content:
             `🔒 <@${member.id}> ha sido enjaulade y perdió acceso a todo el servidor. ` +
             `Sólo puede ver y escribir en <#${CHANNEL_JAULA}>.`
         },
         {
-          channelId: CHANNEL_JAULA,
           content:
             `🔒 ¡Bienvenide a la cárcel, <@${member.id}>! ` +
             "A partir de ahora sólo tenés acceso a este canal. " +
@@ -59,9 +67,9 @@ module.exports = defineCommand({
         roleError: () =>
           '❌ No pude enjaular a esa persona (revisa mis permisos de "gestionar roles" y la jerarquía del rol).',
         success: (member) =>
-          `🔒 Enjaulaste a <@${member.id}>. El anuncio se publicó en <#${CHANNEL_GENERAL}> y la bienvenida en <#${CHANNEL_JAULA}>.`,
+          `🔒 Enjaulaste a <@${member.id}>. Los anuncios se publicaron en el canal del comando.`,
         partial: (member) =>
-          `🔒 Enjaulaste a <@${member.id}>, pero no pude publicar todos los anuncios. Revisá los canales configurados.`
+          `🔒 Enjaulaste a <@${member.id}>, pero no pude publicar todos los anuncios en el canal del comando.`
       }
     });
   }

@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require("discord.js");
-const { roles, channels } = require("../config");
+const { roles } = require("../config");
 const { runPunishment } = require("../utils/punishments");
 const { defineCommand } = require("../utils/command");
 const { adminRoleIds } = require("../utils/permissions");
@@ -7,8 +7,11 @@ const { adminRoleIds } = require("../utils/permissions");
 const ADMIN_ROLES = adminRoleIds();
 const ROLE_TRAVIATENSE = roles.traviatense;
 const ROLE_100KG = roles.verificado100kg;
+const ROLE_150KG = roles.admin150kg;
+const ROLE_200KG = roles.admin200kg;
+const ROLE_500KG = roles.admin500kg;
+const ROLE_PRESO = roles.preso;
 const ROLE_CUCK = roles.cuck;
-const CHANNEL_GENERAL = channels.general;
 
 module.exports = defineCommand({
   data: new SlashCommandBuilder()
@@ -33,10 +36,16 @@ module.exports = defineCommand({
       tag: "🐂 [cuckear]",
       reasonPrefix: "Cuckeado",
       roleId: ROLE_CUCK,
-      rolesToRemove: [ROLE_TRAVIATENSE, ROLE_100KG],
+      rolesToRemove: [
+        ROLE_PRESO,
+        ROLE_TRAVIATENSE,
+        ROLE_100KG,
+        ROLE_150KG,
+        ROLE_200KG,
+        ROLE_500KG
+      ],
       announcements: (member) => [
         {
-          channelId: CHANNEL_GENERAL,
           content:
             `🐂 <@${member.id}> ha sido cuckeade. ` +
             "Ahora sólo puede ver el servidor, pero no escribir."
@@ -51,9 +60,9 @@ module.exports = defineCommand({
         roleError: () =>
           '❌ No pude cuckear a esa persona (revisa mis permisos de "gestionar roles" y la jerarquía del rol).',
         success: (member) =>
-          `🐂 Cuckeaste a <@${member.id}>. El anuncio se publicó en <#${CHANNEL_GENERAL}>.`,
+          `🐂 Cuckeaste a <@${member.id}>. El anuncio se publicó en el canal del comando.`,
         partial: (member) =>
-          `🐂 Cuckeaste a <@${member.id}>, pero no pude publicar el anuncio en <#${CHANNEL_GENERAL}>.`
+          `🐂 Cuckeaste a <@${member.id}>, pero no pude publicar el anuncio en el canal del comando.`
       }
     });
   }
