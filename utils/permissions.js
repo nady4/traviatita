@@ -1,10 +1,10 @@
 const config = require("../config");
 
-const STAFF_ROLES = [
-  config.roles.admin500kg,
-  config.roles.admin200kg,
-  config.roles.admin150kg
-];
+function adminRoleIds() {
+  return [config.roles.admin500kg, config.roles.admin200kg].filter(Boolean);
+}
+
+const STAFF_ROLES = [...adminRoleIds(), config.roles.admin150kg].filter(Boolean);
 
 function roleCache(interaction) {
   if (!interaction.inGuild()) return null;
@@ -19,6 +19,10 @@ function hasRole(interaction, roleId) {
 function hasAnyRole(interaction, roleIds) {
   const cache = roleCache(interaction);
   return !!cache && roleIds.some((id) => cache.has(id));
+}
+
+function hasAdminRole(interaction) {
+  return hasAnyRole(interaction, adminRoleIds());
 }
 
 function isStaff(interaction) {
@@ -45,4 +49,11 @@ function canPunish(interaction, member) {
   );
 }
 
-module.exports = { hasRole, hasAnyRole, isStaff, canPunish };
+module.exports = {
+  adminRoleIds,
+  hasRole,
+  hasAnyRole,
+  hasAdminRole,
+  isStaff,
+  canPunish
+};

@@ -2,8 +2,9 @@ const { SlashCommandBuilder } = require("discord.js");
 const { roles, channels } = require("../config");
 const { runPunishment } = require("../utils/punishments");
 const { defineCommand } = require("../utils/command");
+const { adminRoleIds } = require("../utils/permissions");
 
-const ROLE_200KG = roles.admin200kg;
+const ADMIN_ROLES = adminRoleIds();
 const ROLE_TRAVIATENSE = roles.traviatense;
 const ROLE_100KG = roles.verificado100kg;
 const ROLE_PRESO = roles.preso;
@@ -24,8 +25,8 @@ module.exports = defineCommand({
     ),
 
   guildOnly: true,
-  roles: [ROLE_200KG],
-  roleMessage: "🚫 Solo quienes tienen el rol 200kg pueden usar este comando.",
+  roles: ADMIN_ROLES,
+  roleMessage: "🚫 Solo quienes tienen el rol 200kg o 500kg pueden usar este comando.",
 
   run(interaction) {
     return runPunishment({

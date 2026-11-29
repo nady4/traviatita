@@ -1,6 +1,6 @@
 const { roles, channels } = require("../config");
 const verificaciones = require("./verificaciones");
-const { hasRole } = require("../utils/permissions");
+const { hasAdminRole } = require("../utils/permissions");
 const { sendToChannel } = require("../utils/discord");
 
 const TAG = "✅ [verificar]";
@@ -12,7 +12,7 @@ const CHANNEL_GENERAL = channels.general;
 const pending = new Set();
 
 function canUse(interaction) {
-  return hasRole(interaction, ROLE_200KG);
+  return hasAdminRole(interaction);
 }
 
 function announcement(member) {

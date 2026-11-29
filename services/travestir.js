@@ -1,5 +1,5 @@
 const { roles } = require("../config");
-const { hasRole } = require("../utils/permissions");
+const { hasAdminRole } = require("../utils/permissions");
 
 const TAG = "🏳️‍⚧️ [travestir]";
 
@@ -12,7 +12,7 @@ function excluded(member) {
 }
 
 function canUse(interaction) {
-  return hasRole(interaction, ROLE_200KG);
+  return hasAdminRole(interaction);
 }
 
 async function assignAll(guild) {

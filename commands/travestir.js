@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, MessageFlags } = require("discord.js");
 const travestir = require("../services/travestir");
 const { defineCommand } = require("../utils/command");
+const { adminRoleIds } = require("../utils/permissions");
 
 module.exports = defineCommand({
   data: new SlashCommandBuilder()
@@ -10,8 +11,8 @@ module.exports = defineCommand({
     ),
 
   guildOnly: true,
-  roles: [travestir.ROLE_200KG],
-  roleMessage: "🚫 Solo quienes tienen el rol 200kg pueden usar este comando.",
+  roles: adminRoleIds(),
+  roleMessage: "🚫 Solo quienes tienen el rol 200kg o 500kg pueden usar este comando.",
 
   async run(interaction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
