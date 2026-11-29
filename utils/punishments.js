@@ -2,6 +2,8 @@ const { MessageFlags } = require("discord.js");
 const { canPunish } = require("./permissions");
 const { editDeferredReply } = require("./interactionResponse");
 
+const PROCESSING_MESSAGE = "⏳ Aplicando cambios...";
+
 async function runPunishment({
   interaction,
   tag,
@@ -48,6 +50,7 @@ async function runPunishment({
   }
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  await editDeferredReply(interaction, PROCESSING_MESSAGE, tag);
 
   const reason = `${reasonPrefix} por ${interaction.user.tag}`;
 
@@ -138,6 +141,7 @@ async function runRelease({
   }
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  await editDeferredReply(interaction, PROCESSING_MESSAGE, tag);
 
   const reason = `${reasonPrefix} por ${interaction.user.tag}`;
 

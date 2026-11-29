@@ -78,12 +78,16 @@ test("runPunishment quita roles previos sin sobrescribir el rol recién asignado
   ]);
 });
 
-function makeInteraction(targetRoles) {
+function makeInteraction(targetRoles, { announcementPromise } = {}) {
   const memberRoles = new Set(targetRoles);
   const cachedRoles = new Set(memberRoles);
   const changes = [];
   const announcements = [];
   const replies = [];
+  let resolveFirstReply;
+  const firstReply = new Promise((resolve) => {
+    resolveFirstReply = resolve;
+  });
   const member = {
     id: "target",
     user: { bot: false, tag: "target#0001" },
@@ -121,6 +125,7 @@ function makeInteraction(targetRoles) {
     channel: {
       async send(payload) {
         announcements.push(payload);
+        if (announcementPromise) await announcementPromise;
       }
     },
     async reply(payload) {
@@ -129,10 +134,54 @@ function makeInteraction(targetRoles) {
     async deferReply() {},
     async editReply(payload) {
       replies.push(payload);
+      resolveFirstReply(payload);
     }
   };
 
-  return { announcements, changes, interaction, memberRoles, replies };
+  return {
+    announcements,
+    changes,
+    firstReply,
+    interaction,
+    memberRoles,
+    replies
+  };
+}
+
+for (const { commandName, initialRoles, successPattern } of [
+  {
+    commandName: "cuckear",
+    initialRoles: [config.roles.traviatense],
+    successPattern: /Cuckeaste/
+  },
+  {
+    commandName: "desenjaular",
+    initialRoles: [config.roles.preso],
+    successPattern: /Desenjaulaste/
+  }
+]) {
+  test(`${commandName} responde mientras el anuncio público sigue pendiente`, async () => {
+    let releaseAnnouncement;
+    const announcementPromise = new Promise((resolve) => {
+      releaseAnnouncement = resolve;
+    });
+    const { firstReply, interaction, replies } = makeInteraction(
+      initialRoles,
+      { announcementPromise }
+    );
+    const commandRun = loadCommands().get(commandName).execute(interaction);
+    const repliedBeforeAnnouncement = await Promise.race([
+      firstReply.then(() => true),
+      new Promise((resolve) => setImmediate(() => resolve(false)))
+    ]);
+
+    releaseAnnouncement();
+    await commandRun;
+
+    assert.equal(repliedBeforeAnnouncement, true);
+    assert.equal(replies[0], "⏳ Aplicando cambios...");
+    assert.match(replies.at(-1), successPattern);
+  });
 }
 
 const punishmentCases = [
