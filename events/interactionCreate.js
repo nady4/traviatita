@@ -2,7 +2,6 @@ const { Events, MessageFlags } = require("discord.js");
 const config = require("../config");
 
 const interactions = {
-  dado: require("../interactions/dado"),
   dias: require("../interactions/dias"),
   hormonas: require("../interactions/hormonas"),
   quilombo: require("../interactions/quilombo"),

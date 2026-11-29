@@ -9,6 +9,7 @@ const { defineCommand } = require("../utils/command");
 
 const TAG = "📊 [stats]";
 const CACHE_MS = 60_000;
+const MEMBER_FETCH_TIMEOUT_MS = 30_000;
 const SECTION_GAP = "\n\u200b";
 
 const memberCache = new Map();
@@ -20,7 +21,7 @@ async function memberStats(guild) {
     return cached.data;
   }
 
-  const members = await guild.members.fetch();
+  const members = await guild.members.fetch({ time: MEMBER_FETCH_TIMEOUT_MS });
   const data = {
     total: members.size,
     humans: 0,
@@ -158,7 +159,9 @@ module.exports = defineCommand({
       });
     } catch (err) {
       console.error(`${TAG} ⚠️ ${err.message}`);
-      await interaction.editReply("❌ No pude calcular las estadísticas.");
+      await interaction.editReply(
+        "❌ No pude calcular las estadísticas. Probá de nuevo en unos segundos."
+      );
     }
   }
 });

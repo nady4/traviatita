@@ -5,12 +5,15 @@ process.env.TWEET_CHECK_MINUTES ||= "5";
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
+const { MessageFlags } = require("discord.js");
 const config = require("../config");
 const { loadCommands } = require("../handlers/loadCommands");
 
-function makeInteraction(targetRoles) {
+function makeInteraction(targetRoles, { failEditReply = false } = {}) {
   const changes = [];
+  const deletions = [];
   const replies = [];
+  const followUps = [];
   const member = {
     id: "target",
     user: { bot: false, tag: "target#0001" },
@@ -29,6 +32,8 @@ function makeInteraction(targetRoles) {
 
   return {
     changes,
+    deletions,
+    followUps,
     member,
     replies,
     interaction: {
@@ -42,7 +47,14 @@ function makeInteraction(targetRoles) {
       },
       async deferReply() {},
       async editReply(content) {
+        if (failEditReply) throw new Error("edit failed");
         replies.push(content);
+      },
+      async followUp(payload) {
+        followUps.push(payload);
+      },
+      async deleteReply() {
+        deletions.push(true);
       }
     }
   };
@@ -103,3 +115,29 @@ test("descender removes 100kg", async () => {
   assert.deepEqual(changes, [["remove", config.roles.verificado100kg]]);
   assert.match(replies.at(-1), /sin rol/);
 });
+
+for (const commandName of ["ascender", "descender"]) {
+  test(`${commandName} envía una respuesta alternativa si falla editReply`, async () => {
+    const targetRoles =
+      commandName === "ascender" ? [] : [config.roles.verificado100kg];
+    const { deletions, followUps, interaction } = makeInteraction(targetRoles, {
+      failEditReply: true
+    });
+    const originalError = console.error;
+    console.error = () => {};
+
+    try {
+      await loadCommands().get(commandName).execute(interaction);
+    } finally {
+      console.error = originalError;
+    }
+
+    assert.equal(followUps.length, 1);
+    assert.equal(followUps[0].flags, MessageFlags.Ephemeral);
+    assert.equal(deletions.length, 1);
+    assert.match(
+      followUps[0].content,
+      new RegExp(commandName === "ascender" ? "Ascendiste" : "Descendiste")
+    );
+  });
+}

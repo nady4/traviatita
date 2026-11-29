@@ -2,6 +2,7 @@ const { SlashCommandBuilder, MessageFlags } = require("discord.js");
 const { roles } = require("../config");
 const { hasAnyRole } = require("../utils/permissions");
 const { defineCommand } = require("../utils/command");
+const { editDeferredReply } = require("../utils/interactionResponse");
 
 const ROLE_500KG = roles.admin500kg;
 const ROLE_200KG = roles.admin200kg;
@@ -89,8 +90,10 @@ module.exports = defineCommand({
         );
       } catch (err) {
         console.error(`⬇️ [descender] ⚠️ ${err.message}`);
-        await interaction.editReply(
-          '❌ No pude descender a esa persona (revisá mis permisos de "gestionar roles" y la jerarquía del rol).'
+        await editDeferredReply(
+          interaction,
+          '❌ No pude descender a esa persona (revisá mis permisos de "gestionar roles" y la jerarquía del rol).',
+          "⬇️ [descender]"
         );
         return;
       }
@@ -105,8 +108,10 @@ module.exports = defineCommand({
       console.error(
         `⬇️ [descender] ⚠️ no pude quitar el rol anterior de ${member.user.tag}: ${err.message}`
       );
-      await interaction.editReply(
-        `⬇️ Descendiste a <@${member.id}> a ${nextLabel}, pero no pude quitarle el rol anterior.`
+      await editDeferredReply(
+        interaction,
+        `⬇️ Descendiste a <@${member.id}> a ${nextLabel}, pero no pude quitarle el rol anterior.`,
+        "⬇️ [descender]"
       );
       return;
     }
@@ -114,8 +119,10 @@ module.exports = defineCommand({
     console.log(
       `⬇️ [descender] ${interaction.user.tag} descendió a ${member.user.tag} a ${nextLabel}`
     );
-    await interaction.editReply(
-      `⬇️ Descendiste a <@${member.id}> a ${nextLabel}.`
+    await editDeferredReply(
+      interaction,
+      `⬇️ Descendiste a <@${member.id}> a ${nextLabel}.`,
+      "⬇️ [descender]"
     );
   }
 });
