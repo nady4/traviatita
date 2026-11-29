@@ -95,8 +95,8 @@
         { "name": "mujer", "id": "1527109003941908641", "emoji": ":pink_heart:" },
         { "name": "trans", "id": "1527109004839489546", "emoji": ":purple_heart:" },
         { "name": "cis", "id": "1527109005716230225", "emoji": ":green_heart:" },
-        { "name": "chaser", "id": "chaser", "emoji": ":mag:", "createIfMissing": true },
-        { "name": "femboy", "id": "femboy", "emoji": ":ribbon:", "createIfMissing": true },
+        { "name": "chaser", "id": "chaser", "emoji": ":orange_heart:", "createIfMissing": true },
+        { "name": "femboy", "id": "femboy", "emoji": ":brown_heart:", "createIfMissing": true },
         { "name": "no binarie", "id": "1527109006357696644", "emoji": ":yellow_heart:" },
         { "name": "repper/pre-hrt", "id": "1527109007863713922", "emoji": ":heart:" }
       ]
