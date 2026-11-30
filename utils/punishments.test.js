@@ -78,15 +78,15 @@ test("runPunishment quita roles previos sin sobrescribir el rol recién asignado
   ]);
 });
 
-function makeInteraction(targetRoles, { announcementPromise } = {}) {
+function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}) {
   const memberRoles = new Set(targetRoles);
   const cachedRoles = new Set(memberRoles);
   const changes = [];
   const announcements = [];
   const replies = [];
-  let resolveFirstReply;
-  const firstReply = new Promise((resolve) => {
-    resolveFirstReply = resolve;
+  let resolveFirstAnnouncement;
+  const firstAnnouncement = new Promise((resolve) => {
+    resolveFirstAnnouncement = resolve;
   });
   const member = {
     id: "target",
@@ -125,6 +125,7 @@ function makeInteraction(targetRoles, { announcementPromise } = {}) {
     channel: {
       async send(payload) {
         announcements.push(payload);
+        resolveFirstAnnouncement(payload);
         if (announcementPromise) await announcementPromise;
       }
     },
@@ -134,52 +135,71 @@ function makeInteraction(targetRoles, { announcementPromise } = {}) {
     async deferReply() {},
     async editReply(payload) {
       replies.push(payload);
-      resolveFirstReply(payload);
+      if (replyPromise) await replyPromise;
     }
   };
 
   return {
     announcements,
     changes,
-    firstReply,
+    firstAnnouncement,
     interaction,
     memberRoles,
     replies
   };
 }
 
-for (const { commandName, initialRoles, successPattern } of [
+for (const {
+  commandName,
+  initialRoles,
+  expectedRoles,
+  expectedAnnouncements,
+  successPattern
+} of [
   {
     commandName: "cuckear",
     initialRoles: [config.roles.traviatense],
+    expectedRoles: [config.roles.cuck],
+    expectedAnnouncements: 1,
     successPattern: /Cuckeaste/
   },
   {
     commandName: "desenjaular",
     initialRoles: [config.roles.preso],
+    expectedRoles: [config.roles.traviatense],
+    expectedAnnouncements: 2,
     successPattern: /Desenjaulaste/
   }
 ]) {
-  test(`${commandName} responde mientras el anuncio público sigue pendiente`, async () => {
-    let releaseAnnouncement;
-    const announcementPromise = new Promise((resolve) => {
-      releaseAnnouncement = resolve;
+  test(`${commandName} aplica los cambios antes de esperar la respuesta final`, async () => {
+    let releaseReply;
+    const replyPromise = new Promise((resolve) => {
+      releaseReply = resolve;
     });
-    const { firstReply, interaction, replies } = makeInteraction(
+    const {
+      announcements,
+      firstAnnouncement,
+      interaction,
+      memberRoles,
+      replies
+    } = makeInteraction(
       initialRoles,
-      { announcementPromise }
+      { replyPromise }
     );
     const commandRun = loadCommands().get(commandName).execute(interaction);
-    const repliedBeforeAnnouncement = await Promise.race([
-      firstReply.then(() => true),
+    const announcedBeforeReply = await Promise.race([
+      firstAnnouncement.then(() => true),
       new Promise((resolve) => setImmediate(() => resolve(false)))
     ]);
+    const rolesBeforeReply = [...memberRoles];
+    const announcementsBeforeReply = announcements.length;
 
-    releaseAnnouncement();
+    releaseReply();
     await commandRun;
 
-    assert.equal(repliedBeforeAnnouncement, true);
-    assert.equal(replies[0], "⏳ Aplicando cambios...");
+    assert.equal(announcedBeforeReply, true);
+    assert.deepEqual(rolesBeforeReply, expectedRoles);
+    assert.equal(announcementsBeforeReply, expectedAnnouncements);
     assert.match(replies.at(-1), successPattern);
   });
 }
