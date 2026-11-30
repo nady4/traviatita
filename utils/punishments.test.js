@@ -18,7 +18,8 @@ test("runPunishment quita roles previos sin sobrescribir el rol recién asignado
     config.roles.admin200kg,
     config.roles.admin500kg
   ];
-  const memberRoles = new Set(previousRoles);
+  const unrelatedRole = "unrelated-role";
+  const memberRoles = new Set([...previousRoles, unrelatedRole]);
   const cachedRoles = new Set(memberRoles);
   const changes = [];
   const member = {
@@ -26,7 +27,15 @@ test("runPunishment quita roles previos sin sobrescribir el rol recién asignado
     user: { bot: false, tag: "target#0001" },
     roles: {
       highest: { position: 1 },
-      cache: { has: (roleId) => cachedRoles.has(roleId) },
+      cache: {
+        has: (roleId) => cachedRoles.has(roleId),
+        keys: () => cachedRoles.keys()
+      },
+      async set(roleIds) {
+        changes.push(["set", roleIds]);
+        memberRoles.clear();
+        for (const roleId of roleIds) memberRoles.add(roleId);
+      },
       async add(roleId) {
         changes.push(["add", roleId]);
         memberRoles.add(roleId);
@@ -71,11 +80,8 @@ test("runPunishment quita roles previos sin sobrescribir el rol recién asignado
     }
   });
 
-  assert.deepEqual([...memberRoles], [config.roles.cuck]);
-  assert.deepEqual(changes, [
-    ["add", config.roles.cuck],
-    ...previousRoles.map((roleId) => ["remove", roleId])
-  ]);
+  assert.deepEqual([...memberRoles], [unrelatedRole, config.roles.cuck]);
+  assert.deepEqual(changes, [["set", [unrelatedRole, config.roles.cuck]]]);
 });
 
 function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}) {
@@ -94,6 +100,11 @@ function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}
     roles: {
       highest: { position: 1 },
       cache: cachedRoles,
+      async set(roleIds) {
+        changes.push(["set", roleIds]);
+        memberRoles.clear();
+        for (const roleId of roleIds) memberRoles.add(roleId);
+      },
       async add(roleId) {
         changes.push(["add", roleId]);
         memberRoles.add(roleId);
@@ -204,6 +215,26 @@ for (const {
   });
 }
 
+test("enjaular responde sin esperar a que terminen los anuncios públicos", async () => {
+  let releaseAnnouncement;
+  const announcementPromise = new Promise((resolve) => {
+    releaseAnnouncement = resolve;
+  });
+  const { interaction } = makeInteraction([config.roles.traviatense], {
+    announcementPromise
+  });
+  const commandRun = loadCommands().get("enjaular").execute(interaction);
+  const repliedBeforeAnnouncement = await Promise.race([
+    commandRun.then(() => true),
+    new Promise((resolve) => setImmediate(() => resolve(false)))
+  ]);
+
+  releaseAnnouncement();
+  await commandRun;
+
+  assert.equal(repliedBeforeAnnouncement, true);
+});
+
 const punishmentCases = [
   {
     commandName: "cuckear",
@@ -260,7 +291,7 @@ for (const {
     await command.execute(interaction);
 
     assert.deepEqual([...memberRoles], expectedRoles);
-    assert.ok(changes.every(([, roleOrRoles]) => !Array.isArray(roleOrRoles)));
+    assert.deepEqual(changes, [["set", expectedRoles]]);
     assert.equal(announcements.length, expectedAnnouncements);
   });
 }

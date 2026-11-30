@@ -5,7 +5,9 @@ process.env.TWEET_CHECK_MINUTES ||= "5";
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
+const { MessageFlags } = require("discord.js");
 const event = require("../events/interactionCreate");
+const { editDeferredReply } = require("./interactionResponse");
 
 test("un error tras deferReply edita la respuesta pendiente en lugar de dejarla pensando", async () => {
   const calls = [];
@@ -55,4 +57,31 @@ test("un error tras deferReply edita la respuesta pendiente en lugar de dejarla 
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], "editReply");
   assert.match(calls[0][1].content, /Ocurrió un error/);
+});
+
+test("editDeferredReply usa un respaldo si editReply queda pendiente", async () => {
+  const calls = [];
+  const interaction = {
+    editReply: () => new Promise(() => {}),
+    async followUp(payload) {
+      calls.push(["followUp", payload]);
+    },
+    async deleteReply() {
+      calls.push(["deleteReply"]);
+    }
+  };
+  const originalError = console.error;
+  console.error = () => {};
+
+  try {
+    await editDeferredReply(interaction, "respuesta", "[test]", 10);
+  } finally {
+    console.error = originalError;
+  }
+
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0][0], "followUp");
+  assert.equal(calls[0][1].content, "respuesta");
+  assert.equal(calls[0][1].flags, MessageFlags.Ephemeral);
+  assert.equal(calls[1][0], "deleteReply");
 });

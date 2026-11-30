@@ -1,6 +1,7 @@
 const { MessageFlags } = require("discord.js");
 const { canPunish } = require("./permissions");
 const { editDeferredReply } = require("./interactionResponse");
+const { sendAnnouncements } = require("./announcements");
 
 async function runPunishment({
   interaction,
@@ -52,44 +53,29 @@ async function runPunishment({
   const reason = `${reasonPrefix} por ${interaction.user.tag}`;
 
   try {
-    const remove = rolesToRemove.filter((id) => member.roles.cache.has(id));
-    if (!member.roles.cache.has(roleId)) {
-      await member.roles.add(roleId, reason);
-    }
-
-    for (const id of remove) {
-      await member.roles.remove(id, reason);
-    }
+    const nextRoles = new Set(member.roles.cache.keys());
+    for (const id of rolesToRemove) nextRoles.delete(id);
+    nextRoles.add(roleId);
+    await member.roles.set([...nextRoles], reason);
   } catch (err) {
     console.error(`${tag} ⚠️ ${err.message}`);
     await editDeferredReply(interaction, messages.roleError(), tag);
     return;
   }
 
-  const payloads = announcements(member);
-  const results = await Promise.allSettled(
-    payloads.map(({ content }) =>
-      Promise.resolve().then(() =>
-        interaction.channel.send({
-          content,
-          allowedMentions: { users: [member.id] }
-        })
-      )
-    )
+  sendAnnouncements(
+    interaction.channel,
+    announcements(member).map(({ content }) => ({
+      content,
+      allowedMentions: { users: [member.id] }
+    })),
+    tag
   );
-
-  const failed = results.filter((result) => result.status === "rejected");
-
-  for (const result of failed) {
-    console.error(
-      `${tag} ⚠️ no pude anunciar: ${result.reason?.message ?? result.reason}`
-    );
-  }
 
   console.log(`${tag} ${interaction.user.tag} → ${member.user.tag}`);
   await editDeferredReply(
     interaction,
-    failed.length ? messages.partial(member) : messages.success(member),
+    messages.success(member),
     tag
   );
 }
@@ -142,38 +128,29 @@ async function runRelease({
   const reason = `${reasonPrefix} por ${interaction.user.tag}`;
 
   try {
-    await member.roles.remove(roleId, reason);
-    if (!member.roles.cache.has(restoreRoleId)) {
-      await member.roles.add(restoreRoleId, reason);
-    }
+    const nextRoles = new Set(member.roles.cache.keys());
+    nextRoles.delete(roleId);
+    nextRoles.add(restoreRoleId);
+    await member.roles.set([...nextRoles], reason);
   } catch (err) {
     console.error(`${tag} ⚠️ ${err.message}`);
     await editDeferredReply(interaction, messages.roleError(), tag);
     return;
   }
 
-  const results = await Promise.allSettled(
-    announcements(member).map(({ content }) =>
-      Promise.resolve().then(() =>
-        interaction.channel.send({
-          content,
-          allowedMentions: { users: [member.id] }
-        })
-      )
-    )
+  sendAnnouncements(
+    interaction.channel,
+    announcements(member).map(({ content }) => ({
+      content,
+      allowedMentions: { users: [member.id] }
+    })),
+    tag
   );
-
-  const failed = results.filter((result) => result.status === "rejected");
-  for (const result of failed) {
-    console.error(
-      `${tag} ⚠️ no pude anunciar: ${result.reason?.message ?? result.reason}`
-    );
-  }
 
   console.log(`${tag} ${interaction.user.tag} → ${member.user.tag}`);
   await editDeferredReply(
     interaction,
-    failed.length ? messages.partial(member) : messages.success(member),
+    messages.success(member),
     tag
   );
 }

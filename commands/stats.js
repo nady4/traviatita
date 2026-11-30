@@ -10,7 +10,7 @@ const { editDeferredReply } = require("../utils/interactionResponse");
 
 const TAG = "📊 [stats]";
 const CACHE_MS = 60_000;
-const MEMBER_FETCH_TIMEOUT_MS = 30_000;
+const MEMBER_FETCH_TIMEOUT_MS = 10_000;
 const SECTION_GAP = "\n\u200b";
 
 const memberCache = new Map();

@@ -45,9 +45,7 @@ module.exports = defineCommand({
         roleError: () =>
           '❌ No pude descuckear a esa persona (revisa mis permisos de "gestionar roles" y la jerarquía del rol).',
         success: (member) =>
-          `🐂 Descuckeaste a <@${member.id}>. El anuncio se publicó en el canal del comando.`,
-        partial: (member) =>
-          `🐂 Descuckeaste a <@${member.id}>, pero no pude publicar el anuncio en el canal del comando.`
+          `🐂 Descuckeaste a <@${member.id}>. El anuncio se está enviando al canal del comando.`
       }
     });
   }

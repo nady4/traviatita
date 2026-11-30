@@ -3,6 +3,7 @@ const { roles } = require("../config");
 const { hasAnyRole } = require("../utils/permissions");
 const { defineCommand } = require("../utils/command");
 const { editDeferredReply } = require("../utils/interactionResponse");
+const { sendAnnouncements } = require("../utils/announcements");
 
 const ROLE_500KG = roles.admin500kg;
 const ROLE_200KG = roles.admin200kg;
@@ -81,8 +82,11 @@ module.exports = defineCommand({
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     try {
-      await member.roles.add(
-        nextRole,
+      const nextRoles = new Set(member.roles.cache.keys());
+      if (previousRole) nextRoles.delete(previousRole);
+      nextRoles.add(nextRole);
+      await member.roles.set(
+        [...nextRoles],
         `Ascendido a ${nextLabel} por ${interaction.user.tag}`
       );
     } catch (err) {
@@ -95,39 +99,22 @@ module.exports = defineCommand({
       return;
     }
 
-    if (previousRole) {
-      try {
-        await member.roles.remove(
-          previousRole,
-          `Ascendido a ${nextLabel} por ${interaction.user.tag}`
-        );
-      } catch (err) {
-        console.error(
-          `⬆️ [ascender] ⚠️ no pude quitar el rol anterior de ${member.user.tag}: ${err.message}`
-        );
-        await editDeferredReply(
-          interaction,
-          `⬆️ Ascendiste a <@${member.id}> a ${nextLabel}, pero no pude quitarle el rol anterior.`,
-          "⬆️ [ascender]"
-        );
-        return;
-      }
-    }
-
     console.log(
       `⬆️ [ascender] ${interaction.user.tag} ascendió a ${member.user.tag} a ${nextLabel}`
     );
-    try {
-      await interaction.channel.send({
-        content: `⬆️ <@${member.id}> ha sido ascendide a <@&${nextRole}>.`,
-        allowedMentions: {
-          users: [member.id],
-          roles: [nextRole]
+    sendAnnouncements(
+      interaction.channel,
+      [
+        {
+          content: `⬆️ <@${member.id}> ha sido ascendide a <@&${nextRole}>.`,
+          allowedMentions: {
+            users: [member.id],
+            roles: [nextRole]
+          }
         }
-      });
-    } catch (err) {
-      console.error(`⬆️ [ascender] ⚠️ no pude publicar el anuncio: ${err.message}`);
-    }
+      ],
+      "⬆️ [ascender]"
+    );
     await editDeferredReply(
       interaction,
       `⬆️ Ascendiste a <@${member.id}> a ${nextLabel}.`,

@@ -33,7 +33,7 @@ test("stats limita la espera por miembros y responde si la carga falla", async (
     console.error = originalError;
   }
 
-  assert.equal(fetchOptions.time, 30_000);
+  assert.equal(fetchOptions.time, 10_000);
   assert.equal(replies.length, 1);
   assert.match(replies[0], /No pude calcular las estadísticas/);
 });

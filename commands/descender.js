@@ -3,6 +3,7 @@ const { roles } = require("../config");
 const { hasAnyRole } = require("../utils/permissions");
 const { defineCommand } = require("../utils/command");
 const { editDeferredReply } = require("../utils/interactionResponse");
+const { sendAnnouncements } = require("../utils/announcements");
 
 const ROLE_500KG = roles.admin500kg;
 const ROLE_200KG = roles.admin200kg;
@@ -82,26 +83,12 @@ module.exports = defineCommand({
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    if (nextRole) {
-      try {
-        await member.roles.add(
-          nextRole,
-          `Descendido a ${nextLabel} por ${interaction.user.tag}`
-        );
-      } catch (err) {
-        console.error(`⬇️ [descender] ⚠️ ${err.message}`);
-        await editDeferredReply(
-          interaction,
-          '❌ No pude descender a esa persona (revisá mis permisos de "gestionar roles" y la jerarquía del rol).',
-          "⬇️ [descender]"
-        );
-        return;
-      }
-    }
-
     try {
-      await member.roles.remove(
-        previousRole,
+      const nextRoles = new Set(member.roles.cache.keys());
+      nextRoles.delete(previousRole);
+      if (nextRole) nextRoles.add(nextRole);
+      await member.roles.set(
+        [...nextRoles],
         `Descendido a ${nextLabel} por ${interaction.user.tag}`
       );
     } catch (err) {
@@ -119,19 +106,21 @@ module.exports = defineCommand({
     console.log(
       `⬇️ [descender] ${interaction.user.tag} descendió a ${member.user.tag} a ${nextLabel}`
     );
-    try {
-      await interaction.channel.send({
-        content: `⬇️ <@${member.id}> ha sido descendide a ${
-          nextRole ? `<@&${nextRole}>` : "sin rol"
-        }.`,
-        allowedMentions: {
-          users: [member.id],
-          roles: nextRole ? [nextRole] : []
+    sendAnnouncements(
+      interaction.channel,
+      [
+        {
+          content: `⬇️ <@${member.id}> ha sido descendide a ${
+            nextRole ? `<@&${nextRole}>` : "sin rol"
+          }.`,
+          allowedMentions: {
+            users: [member.id],
+            roles: nextRole ? [nextRole] : []
+          }
         }
-      });
-    } catch (err) {
-      console.error(`⬇️ [descender] ⚠️ no pude publicar el anuncio: ${err.message}`);
-    }
+      ],
+      "⬇️ [descender]"
+    );
     await editDeferredReply(
       interaction,
       `⬇️ Descendiste a <@${member.id}> a ${nextLabel}.`,

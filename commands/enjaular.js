@@ -67,9 +67,7 @@ module.exports = defineCommand({
         roleError: () =>
           '❌ No pude enjaular a esa persona (revisa mis permisos de "gestionar roles" y la jerarquía del rol).',
         success: (member) =>
-          `🔒 Enjaulaste a <@${member.id}>. Los anuncios se publicaron en el canal del comando.`,
-        partial: (member) =>
-          `🔒 Enjaulaste a <@${member.id}>, pero no pude publicar todos los anuncios en el canal del comando.`
+          `🔒 Enjaulaste a <@${member.id}>. Los anuncios se están enviando al canal del comando.`
       }
     });
   }
