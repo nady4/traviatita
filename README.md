@@ -1,6 +1,6 @@
 # 🏳️‍⚧️ Traviatita-tan
 
-Bot de Discord para el servidor de <a href="https://discord.gg/zVAC3NBz43">Operación Traviata</a>: recordatorios de hormonas, contador de días de HRT, seguimiento de stock de estradiol, cuenta de días sin quilombos, tiradas de dados y gestión del rol traviatense.
+Bot de Discord para el servidor de <a href="https://discord.gg/zVAC3NBz43">Operación Traviata</a>: recordatorios de hormonas, contador de días de HRT, seguimiento de stock de estradiol, cuenta de días sin quilombos, conteo comunitario, tiradas de dados y gestión del rol traviatense.
 
 <br>
 
@@ -85,6 +85,12 @@ En Render, con `RENDER=true` y el `PORT` que asigna la plataforma, el bot expone
 | 🐂 `/cuckear <usuario>` | Quita roles de acceso, preso y de kg, asigna el rol cuck y anuncia en el canal del comando (solo rol 200kg/500kg). |
 | 🐂 `/descuckear <usuario>` | Quita el rol cuck, devuelve el rol traviatense y anuncia en el canal del comando (solo rol 200kg/500kg). |
 | 🐱 `/github`         | Muestra el repositorio de GitHub del proyecto.                                                            |
+
+<br>
+
+## 🔢 Conteo comunitario
+
+En el canal `config.channels.conteo`, las personas (no bots ni webhooks) cuentan en orden desde 1. Cada número correcto recibe ✅; si alguien se equivoca, recibe ❌, el bot publica un aviso con barra rosa y el conteo vuelve a 1. El avance se conserva al reiniciar el bot.
 
 <br>
 
