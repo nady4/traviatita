@@ -9,7 +9,10 @@ const ERROR_COLOR = 0xff8ad8;
 const STATE = store.create("conteo.json", TAG);
 
 function parseNextNumber(state) {
-  if (typeof state?.nextNumber !== "string" || !/^\d+$/.test(state.nextNumber)) {
+  if (
+    typeof state?.nextNumber !== "string" ||
+    !/^\d+$/.test(state.nextNumber)
+  ) {
     return 1n;
   }
 
@@ -42,7 +45,12 @@ const counter = createCounter(STATE.load({ nextNumber: "1" }), (state) =>
 
 function createHandler(counter, channelId = config.channels.conteo) {
   return async function handle(message) {
-    if (message.channelId !== channelId || message.author.bot || message.webhookId) return;
+    if (
+      message.channelId !== channelId ||
+      message.author.bot ||
+      message.webhookId
+    )
+      return;
 
     const result = counter.check(message.content);
     await message.react(result.correct ? CORRECT_REACTION : INCORRECT_REACTION);
@@ -51,7 +59,7 @@ function createHandler(counter, channelId = config.channels.conteo) {
       const embed = new EmbedBuilder()
         .setColor(ERROR_COLOR)
         .setDescription(
-          `<@${message.author.id}> se equivocó. La cuenta vuelve a empezar desde **1** (el número esperado era **${result.expected}**).`
+          `<@${message.author.id}> se equivocó. El número esperado era **${result.expected}**\n La cuenta vuelve a empezar desde **1**...`
         );
 
       await message.channel.send({
