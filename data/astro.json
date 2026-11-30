@@ -1,0 +1,42 @@
+{
+  "lastCheck": "2026-11-29T20:19:49.014Z",
+  "lastChange": "2026-11-29T17:34:40.941Z",
+  "products": {
+    "estradiol-valerate-mct": {
+      "name": "Estradiol Valerate (MCT)",
+      "stock": 0,
+      "inStock": false,
+      "lastRead": "2026-11-29T20:19:40.485Z",
+      "lastInStock": "2026-11-17T18:36:35.464Z",
+      "lastChange": "2026-11-17T18:37:35.579Z",
+      "price": "40 EUR"
+    },
+    "estradiol-enanthate-mct": {
+      "name": "Estradiol Enanthate (MCT)",
+      "stock": 0,
+      "inStock": false,
+      "lastRead": "2026-11-29T20:19:42.655Z",
+      "lastInStock": "2026-11-29T17:33:40.946Z",
+      "lastChange": "2026-11-29T17:34:40.941Z",
+      "price": "50 EUR"
+    },
+    "estradiol-enanthate-castor-oil": {
+      "name": "Estradiol Enanthate (Castor Oil)",
+      "stock": 0,
+      "inStock": false,
+      "lastRead": "2026-11-29T20:19:44.847Z",
+      "lastInStock": "2026-11-14T07:17:19.082Z",
+      "lastChange": "2026-11-14T07:18:19.432Z",
+      "price": "56 EUR"
+    },
+    "estradiol-undecylate-mct": {
+      "name": "Estradiol Undecylate (MCT)",
+      "stock": 0,
+      "inStock": false,
+      "lastRead": "2026-11-29T20:19:47.013Z",
+      "lastInStock": null,
+      "lastChange": null,
+      "price": "100 EUR"
+    }
+  }
+}

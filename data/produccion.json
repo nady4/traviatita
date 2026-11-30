@@ -1,0 +1,160 @@
+{
+  "astrovials": {
+    "2026-11-11": {
+      "estradiol-enanthate-mct": 1
+    },
+    "2026-11-12": {
+      "estradiol-enanthate-mct": 121,
+      "estradiol-valerate-mct": 9
+    },
+    "2026-11-13": {
+      "estradiol-valerate-mct": 16,
+      "estradiol-enanthate-mct": 20,
+      "estradiol-enanthate-castor-oil": 10
+    },
+    "2026-11-14": {
+      "estradiol-enanthate-mct": 6,
+      "estradiol-valerate-mct": 21,
+      "estradiol-enanthate-castor-oil": 3
+    },
+    "2026-11-16": {
+      "estradiol-enanthate-mct": 152
+    },
+    "2026-11-17": {
+      "estradiol-enanthate-mct": 84,
+      "estradiol-valerate-mct": 1
+    },
+    "2026-11-18": {
+      "estradiol-enanthate-mct": 9
+    },
+    "2026-11-19": {
+      "estradiol-enanthate-mct": 18
+    },
+    "2026-11-28": {
+      "estradiol-enanthate-mct": 126
+    },
+    "2026-11-29": {
+      "estradiol-enanthate-mct": 101
+    }
+  },
+  "otokonoko": {
+    "2026-11-20": {
+      "estradiol-valerate": 1
+    }
+  },
+  "exits": {
+    "astrovials": {
+      "2026-11-12": {
+        "estradiol-enanthate-mct": 121,
+        "estradiol-valerate-mct": 9
+      },
+      "2026-11-13": {
+        "estradiol-enanthate-mct": 219,
+        "estradiol-valerate-mct": 15,
+        "estradiol-enanthate-castor-oil": 10
+      },
+      "2026-11-14": {
+        "estradiol-enanthate-mct": 6,
+        "estradiol-valerate-mct": 22,
+        "estradiol-enanthate-castor-oil": 3
+      },
+      "2026-11-16": {
+        "estradiol-enanthate-mct": 152
+      },
+      "2026-11-17": {
+        "estradiol-enanthate-mct": 549,
+        "estradiol-valerate-mct": 1
+      },
+      "2026-11-18": {
+        "estradiol-enanthate-mct": 11
+      },
+      "2026-11-19": {
+        "estradiol-enanthate-mct": 4160
+      },
+      "2026-11-28": {
+        "estradiol-enanthate-mct": 126
+      },
+      "2026-11-29": {
+        "estradiol-enanthate-mct": 101
+      }
+    },
+    "otokonoko": {
+      "2026-11-20": {
+        "estradiol-valerate": 1
+      }
+    }
+  },
+  "inStockSince": {
+    "astrovials": {},
+    "otokonoko": {}
+  },
+  "durations": {
+    "astrovials": {
+      "estradiol-enanthate-mct": {
+        "weeks": {
+          "2026-11-15": {
+            "totalMs": 8604687,
+            "episodes": 38,
+            "averageMs": 226439
+          },
+          "2026-11-22": {
+            "totalMs": 7926554,
+            "episodes": 42,
+            "averageMs": 188727
+          },
+          "2026-11-29": {
+            "totalMs": 2400840,
+            "episodes": 24,
+            "averageMs": 100035
+          }
+        },
+        "totalMs": 18932081,
+        "episodes": 104,
+        "averageMs": 182039
+      },
+      "estradiol-valerate-mct": {
+        "weeks": {
+          "2026-11-15": {
+            "totalMs": 13176293,
+            "episodes": 28,
+            "averageMs": 470582
+          },
+          "2026-11-22": {
+            "totalMs": 60115,
+            "episodes": 1,
+            "averageMs": 60115
+          }
+        },
+        "totalMs": 13236408,
+        "episodes": 29,
+        "averageMs": 456428
+      },
+      "estradiol-enanthate-castor-oil": {
+        "weeks": {
+          "2026-11-15": {
+            "totalMs": 1675605,
+            "episodes": 8,
+            "averageMs": 209451
+          }
+        },
+        "totalMs": 1675605,
+        "episodes": 8,
+        "averageMs": 209451
+      }
+    },
+    "otokonoko": {
+      "estradiol-valerate": {
+        "weeks": {
+          "2026-11-22": {
+            "totalMs": 119971,
+            "episodes": 1,
+            "averageMs": 119971
+          }
+        },
+        "totalMs": 119971,
+        "episodes": 1,
+        "averageMs": 119971
+      }
+    }
+  }
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "at": "2026-11-14T04:30:52.330Z",
+    "action": "accepted",
+    "method": "manual",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "239882510048165889",
+    "targetTag": "nya.1312",
+    "channelId": null
+  },
+  {
+    "at": "2026-11-14T04:45:52.497Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "1361480842278469853",
+    "actorTag": "nady4.",
+    "targetId": "1361480842278469853",
+    "targetTag": "nady4.",
+    "channelId": "1571023251453255802"
+  },
+  {
+    "at": "2026-11-14T04:53:25.003Z",
+    "action": "accepted",
+    "method": "ticket",
+    "actorId": "1457521431557574775",
+    "actorTag": "pollosaurusuwu_66670",
+    "targetId": "1361480842278469853",
+    "targetTag": "nady4.",
+    "channelId": "1571023507800723477"
+  },
+  {
+    "at": "2026-11-14T05:05:13.630Z",
+    "action": "rejected",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "1361480842278469853",
+    "targetTag": "nady4.",
+    "channelId": "1571027883491598376"
+  },
+  {
+    "at": "2026-11-14T14:34:13.036Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "1361480842278469853",
+    "targetTag": "nady4.",
+    "channelId": "1571171385462620372"
+  },
+  {
+    "at": "2026-11-15T12:16:50.221Z",
+    "action": "accepted",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "1516914219239342222",
+    "targetTag": "shadow676_.",
+    "channelId": "1571463081203208273"
+  },
+  {
+    "at": "2026-11-15T17:46:12.400Z",
+    "action": "accepted",
+    "method": "manual",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "466004511400525834",
+    "targetTag": "_prss_",
+    "channelId": null
+  },
+  {
+    "at": "2026-11-16T09:49:24.026Z",
+    "action": "expired",
+    "method": "sweep",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "1149831150932590602",
+    "targetTag": "valeray112",
+    "channelId": "1571099132418982010"
+  },
+  {
+    "at": "2026-11-17T22:19:28.531Z",
+    "action": "expired",
+    "method": "sweep",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "758155134294556683",
+    "targetTag": "byrom8853",
+    "channelId": "1571650298391429130"
+  },
+  {
+    "at": "2026-11-18T15:03:13.930Z",
+    "action": "accepted",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "639114498099118081",
+    "targetTag": "urisvigo",
+    "channelId": "1572572670707368006"
+  },
+  {
+    "at": "2026-11-18T15:03:33.635Z",
+    "action": "accepted",
+    "method": "manual",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "639114498099118081",
+    "targetTag": "urisvigo",
+    "channelId": null
+  },
+  {
+    "at": "2026-11-19T01:23:50.166Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "786928816579805194",
+    "targetTag": "ghosty76.",
+    "channelId": "1572770725268553809"
+  },
+  {
+    "at": "2026-11-19T01:24:00.390Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "944747594008113263",
+    "targetTag": "akaaira",
+    "channelId": "1572697633485623377"
+  },
+  {
+    "at": "2026-11-19T02:23:34.211Z",
+    "action": "expired",
+    "method": "sweep",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "1490162567014780950",
+    "targetTag": "donita_ari",
+    "channelId": "1572073810470109225"
+  },
+  {
+    "at": "2026-11-20T23:42:33.920Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "1544711320853553174",
+    "actorTag": "ihatessris",
+    "targetId": "1544711320853553174",
+    "targetTag": "ihatessris",
+    "channelId": "1573483666930270288"
+  },
+  {
+    "at": "2026-11-21T00:03:37.256Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "1496405047423012925",
+    "actorTag": "neru_deidad",
+    "targetId": "1496405047423012925",
+    "targetTag": "neru_deidad",
+    "channelId": "1573488795444060160"
+  },
+  {
+    "at": "2026-11-21T00:05:31.606Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "841885642942054401",
+    "actorTag": "collaek",
+    "targetId": "841885642942054401",
+    "targetTag": "collaek",
+    "channelId": "1573489296726433872"
+  },
+  {
+    "at": "2026-11-21T00:07:33.852Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "1470848382166765836",
+    "actorTag": "pepereti",
+    "targetId": "1470848382166765836",
+    "targetTag": "pepereti",
+    "channelId": "1573489930800205895"
+  },
+  {
+    "at": "2026-11-21T00:22:49.850Z",
+    "action": "accepted",
+    "method": "manual",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "1511184135354585111",
+    "targetTag": "jigoku_no_rakuen",
+    "channelId": null
+  },
+  {
+    "at": "2026-11-21T00:22:51.697Z",
+    "action": "accepted",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "1511184135354585111",
+    "targetTag": "jigoku_no_rakuen",
+    "channelId": "1573484870968025191"
+  },
+  {
+    "at": "2026-11-21T00:23:23.522Z",
+    "action": "accepted",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "1462995544933928974",
+    "targetTag": "dv00120",
+    "channelId": "1573483674782011593"
+  },
+  {
+    "at": "2026-11-21T13:39:44.445Z",
+    "action": "expired",
+    "method": "sweep",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "1571776253466382351",
+    "targetTag": "samuel39k",
+    "channelId": "1572969362904850562"
+  },
+  {
+    "at": "2026-11-22T02:36:57.557Z",
+    "action": "cancelled",
+    "method": "member-leave",
+    "actorId": null,
+    "actorTag": null,
+    "targetId": "692897755135344650",
+    "targetTag": "ezquiiii",
+    "channelId": "1573889736374882446"
+  },
+  {
+    "at": "2026-11-22T04:16:22.408Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "1419044461115347138",
+    "targetTag": "dropouthighway",
+    "channelId": "1573869179537334324"
+  },
+  {
+    "at": "2026-11-22T04:16:24.086Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "553337633460191249",
+    "targetTag": ".tinta",
+    "channelId": "1573483946581299381"
+  },
+  {
+    "at": "2026-11-22T04:16:26.322Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "1241515343114141767",
+    "targetTag": "sabina108",
+    "channelId": "1573483871289344071"
+  },
+  {
+    "at": "2026-11-22T04:33:48.678Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "1404190673099558945",
+    "actorTag": "sr_pan0730",
+    "targetId": "1404190673099558945",
+    "targetTag": "sr_pan0730",
+    "channelId": "1573919291152273518"
+  },
+  {
+    "at": "2026-11-22T18:13:08.376Z",
+    "action": "cancelled",
+    "method": "ticket",
+    "actorId": "239882510048165889",
+    "actorTag": "nya.1312",
+    "targetId": "1003438360397885481",
+    "targetTag": "ruabuela",
+    "channelId": "1574121600326832161"
+  }
+]
