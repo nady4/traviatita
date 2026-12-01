@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require("discord.js");
-const { roles } = require("../config");
+const { roles, channels } = require("../config");
 const { runRelease } = require("../utils/punishments");
 const { defineCommand } = require("../utils/command");
 const { adminRoleIds } = require("../utils/permissions");
@@ -8,6 +8,8 @@ const TAG = "🔓 [desenjaular]";
 const ADMIN_ROLES = adminRoleIds();
 const ROLE_PRESO = roles.preso;
 const ROLE_TRAVIATENSE = roles.traviatense;
+const CHANNEL_GENERAL = channels.general;
+const CHANNEL_JAULA = channels.jaula;
 
 module.exports = defineCommand({
   data: new SlashCommandBuilder()
@@ -35,9 +37,11 @@ module.exports = defineCommand({
       reasonPrefix: "Desenjaulado",
       announcements: (member) => [
         {
+          channelId: CHANNEL_GENERAL,
           content: `🔓 <@${member.id}> ha sido desenjaulade y recuperó el acceso al servidor. `
         },
         {
+          channelId: CHANNEL_JAULA,
           content: `🔓 <@${member.id}> salió de la cárcel. ¡Portate bien!`
         }
       ],
@@ -50,7 +54,7 @@ module.exports = defineCommand({
         roleError: () =>
           '❌ No pude desenjaular a esa persona (revisa mis permisos de "gestionar roles" y la jerarquía del rol).',
         success: (member) =>
-          `🔓 Desenjaulaste a <@${member.id}>. Los anuncios se están enviando al canal del comando.`
+          `🔓 Desenjaulaste a <@${member.id}>. Los anuncios se están enviando a general y a la jaula.`
       }
     });
   }

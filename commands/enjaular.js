@@ -13,6 +13,7 @@ const ROLE_500KG = roles.admin500kg;
 const ROLE_PRESO = roles.preso;
 const ROLE_CUCK = roles.cuck;
 const CHANNEL_JAULA = channels.jaula;
+const CHANNEL_GENERAL = channels.general;
 
 module.exports = defineCommand({
   data: new SlashCommandBuilder()
@@ -47,6 +48,7 @@ module.exports = defineCommand({
       ],
       announcements: (member) => [
         {
+          channelId: CHANNEL_GENERAL,
           content:
             `🔒 <@${member.id}> ha sido enjaulade y perdió acceso a todo el servidor. ` +
             `Sólo puede ver y escribir en <#${CHANNEL_JAULA}>.`
@@ -68,7 +70,7 @@ module.exports = defineCommand({
         roleError: () =>
           '❌ No pude enjaular a esa persona (revisa mis permisos de "gestionar roles" y la jerarquía del rol).',
         success: (member) =>
-          `🔒 Enjaulaste a <@${member.id}>. Los anuncios se están enviando al canal del comando y a la jaula.`
+          `🔒 Enjaulaste a <@${member.id}>. Los anuncios se están enviando a general y a la jaula.`
       }
     });
   }

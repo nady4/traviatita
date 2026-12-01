@@ -89,12 +89,18 @@ function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}
   const cachedRoles = new Set(memberRoles);
   const changes = [];
   const announcements = [];
+  const generalAnnouncements = [];
   const jailAnnouncements = [];
   const replies = [];
   let resolveFirstAnnouncement;
   const firstAnnouncement = new Promise((resolve) => {
     resolveFirstAnnouncement = resolve;
   });
+  const sendAnnouncement = async (target, payload) => {
+    target.push(payload);
+    resolveFirstAnnouncement(payload);
+    if (announcementPromise) await announcementPromise;
+  };
   const member = {
     id: "target",
     user: { bot: false, tag: "target#0001" },
@@ -137,11 +143,14 @@ function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}
     client: {
       channels: {
         async fetch(channelId) {
+          if (channelId === config.channels.general) {
+            return {
+              send: (payload) => sendAnnouncement(generalAnnouncements, payload)
+            };
+          }
           if (channelId === config.channels.jaula) {
             return {
-              async send(payload) {
-                jailAnnouncements.push(payload);
-              }
+              send: (payload) => sendAnnouncement(jailAnnouncements, payload)
             };
           }
           throw new Error(`canal desconocido: ${channelId}`);
@@ -149,11 +158,7 @@ function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}
       }
     },
     channel: {
-      async send(payload) {
-        announcements.push(payload);
-        resolveFirstAnnouncement(payload);
-        if (announcementPromise) await announcementPromise;
-      }
+      send: (payload) => sendAnnouncement(announcements, payload)
     },
     async reply(payload) {
       replies.push(payload);
@@ -169,6 +174,7 @@ function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}
     announcements,
     changes,
     firstAnnouncement,
+    generalAnnouncements,
     jailAnnouncements,
     interaction,
     memberRoles,
@@ -206,7 +212,9 @@ for (const {
     const {
       announcements,
       firstAnnouncement,
+      generalAnnouncements,
       interaction,
+      jailAnnouncements,
       memberRoles,
       replies
     } = makeInteraction(
@@ -219,7 +227,10 @@ for (const {
       new Promise((resolve) => setImmediate(() => resolve(false)))
     ]);
     const rolesBeforeReply = [...memberRoles];
-    const announcementsBeforeReply = announcements.length;
+    const announcementsBeforeReply =
+      announcements.length +
+      generalAnnouncements.length +
+      jailAnnouncements.length;
 
     releaseReply();
     await commandRun;
@@ -251,18 +262,40 @@ test("enjaular responde sin esperar a que terminen los anuncios públicos", asyn
   assert.equal(repliedBeforeAnnouncement, true);
 });
 
-test("enjaular envía un anuncio al canal del comando y otro a jaula", async () => {
-  const { announcements, interaction, jailAnnouncements } = makeInteraction([
-    config.roles.traviatense
-  ]);
+test("enjaular envía un anuncio a general y otro a jaula", async () => {
+  const {
+    announcements,
+    generalAnnouncements,
+    interaction,
+    jailAnnouncements
+  } = makeInteraction([config.roles.traviatense]);
 
   await loadCommands().get("enjaular").execute(interaction);
   await new Promise((resolve) => setImmediate(resolve));
 
-  assert.equal(announcements.length, 1);
-  assert.match(announcements[0].content, /ha sido enjaulade/);
+  assert.equal(announcements.length, 0);
+  assert.equal(generalAnnouncements.length, 1);
+  assert.match(generalAnnouncements[0].content, /ha sido enjaulade/);
   assert.equal(jailAnnouncements.length, 1);
   assert.match(jailAnnouncements[0].content, /¡Bienvenide a la cárcel/);
+});
+
+test("desenjaular envía un anuncio a general y otro a jaula", async () => {
+  const {
+    announcements,
+    generalAnnouncements,
+    interaction,
+    jailAnnouncements
+  } = makeInteraction([config.roles.preso]);
+
+  await loadCommands().get("desenjaular").execute(interaction);
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(announcements.length, 0);
+  assert.equal(generalAnnouncements.length, 1);
+  assert.match(generalAnnouncements[0].content, /ha sido desenjaulade/);
+  assert.equal(jailAnnouncements.length, 1);
+  assert.match(jailAnnouncements[0].content, /salió de la cárcel/);
 });
 
 const punishmentCases = [
@@ -290,7 +323,7 @@ const punishmentCases = [
       config.roles.admin500kg
     ],
     expectedRoles: [config.roles.preso],
-    expectedAnnouncements: 1
+    expectedAnnouncements: 2
   },
   {
     commandName: "desenjaular",
@@ -313,8 +346,14 @@ for (const {
   expectedAnnouncements
 } of punishmentCases) {
   test(`${commandName} actualiza los roles aunque la caché original no cambie`, async () => {
-    const { announcements, changes, interaction, memberRoles } =
-      makeInteraction(initialRoles);
+    const {
+      announcements,
+      changes,
+      generalAnnouncements,
+      interaction,
+      jailAnnouncements,
+      memberRoles
+    } = makeInteraction(initialRoles);
     const command = loadCommands().get(commandName);
 
     assert.ok(command, `el comando ${commandName} debe estar registrado`);
@@ -322,6 +361,9 @@ for (const {
 
     assert.deepEqual([...memberRoles], expectedRoles);
     assert.deepEqual(changes, [["set", expectedRoles]]);
-    assert.equal(announcements.length, expectedAnnouncements);
+    assert.equal(
+      announcements.length + generalAnnouncements.length + jailAnnouncements.length,
+      expectedAnnouncements
+    );
   });
 }
