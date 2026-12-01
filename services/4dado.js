@@ -208,7 +208,7 @@ function createService({
         new EmbedBuilder()
           .setColor(COLOR)
           .setDescription(
-            `<@${launch.userId}> tiró un 🎲 dado de 4 dimensiones de ${launch.result.sides} caras hace **${duration}** el <t:${createdTimestamp}:F> y el resultado es **${launch.result.value}**.`
+            `<@${launch.userId}> tiró un 🎲 dado de 4 dimensiones de ${launch.result.sides} caras hace **${duration}** el <t:${createdTimestamp}:F> y ${launch.mode === "past" ? "fue" : "el resultado es"} **${launch.result.value}**.`
           )
       ]
     };

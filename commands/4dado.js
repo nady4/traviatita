@@ -28,6 +28,14 @@ module.exports = {
       result
     });
 
+    if (launch.mode === "past") {
+      await interaction.deleteReply();
+      await cuatroDado.check(interaction.client).catch((err) => {
+        console.error("🎲 [4dado] ⚠️ revisión inmediata:", err.message);
+      });
+      return;
+    }
+
     await interaction.editReply(
       cuatroDado.buildPendingView(
         interaction.user.id,

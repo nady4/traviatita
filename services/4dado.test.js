@@ -81,6 +81,40 @@ test("4dado reutiliza la opción caras de /dado", () => {
   assert.equal(option.max_value, 1_000_000);
 });
 
+test("la tirada pasada elimina el acuse inicial y publica solo la revelación histórica", async () => {
+  const service = require("./4dado");
+  const originalCreateLaunch = service.createLaunch;
+  const originalCheck = service.check;
+  const originalPendingView = service.buildPendingView;
+  const events = [];
+
+  service.createLaunch = () => ({
+    mode: "past",
+    revealAt: new Date(NOW).toISOString(),
+    result: { sides: 12, value: 9 }
+  });
+  service.check = async () => events.push("reveal");
+  service.buildPendingView = () => assert.fail("no debe mostrar el mensaje pendiente");
+
+  try {
+    await command.execute({
+      options: { getInteger: () => 12 },
+      channelId: CHANNEL_ID,
+      user: { id: USER_ID },
+      client: {},
+      deferReply: async () => events.push("defer"),
+      fetchReply: async () => ({ id: ORIGINAL_ID }),
+      deleteReply: async () => events.push("delete")
+    });
+  } finally {
+    service.createLaunch = originalCreateLaunch;
+    service.check = originalCheck;
+    service.buildPendingView = originalPendingView;
+  }
+
+  assert.deepEqual(events, ["defer", "delete", "reveal"]);
+});
+
 test("guarda una espera uniforme inclusive hasta 1440 minutos y oculta el resultado", () => {
   const storage = memoryStorage();
   const service = createService({
@@ -185,6 +219,8 @@ test("elige aleatoriamente una tirada previa del usuario y no la reutiliza", () 
   const secondPastTimestamp = Math.floor(Date.parse(secondPastTime) / 1000);
   assert.match(description, /hace \*\*5 horas y 0 minutos\*\*/);
   assert.match(description, new RegExp(`<t:${secondPastTimestamp}:F>`));
+  assert.match(description, /y fue \*\*4\*\*/);
+  assert.doesNotMatch(description, /el resultado es/);
 
   const afterSecondRestart = createService({
     storage,
