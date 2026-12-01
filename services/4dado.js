@@ -76,7 +76,7 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
         new EmbedBuilder()
           .setColor(COLOR)
           .setDescription(
-            `<@${userId}> tiró un dado de 🎲 ${sides} caras y obtuvo **?**.\n\n⏳ El resultado se revelará en <t:${revealTimestamp}:R>.\n\n🕒 Hora de revelación: <t:${revealTimestamp}:F>.`
+            `<@${userId}> tiró un dado de 4 dimensiones y 🎲 ${sides} caras, y obtuvo **?**.\n\n⏳ El resultado se revelará en <t:${revealTimestamp}:R>.\n\n🕒 Hora de revelación: <t:${revealTimestamp}:F>.`
           )
       ]
     };
@@ -97,7 +97,7 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
         new EmbedBuilder()
           .setColor(COLOR)
           .setDescription(
-            `<@${launch.userId}> tiró un 🎲 dado de ${launch.result.sides} caras hace **${duration}** el <t:${createdTimestamp}:F> y el resultado es **${launch.result.value}**.`
+            `<@${launch.userId}> tiró un 🎲 dado de 4 dimensiones de ${launch.result.sides} caras hace **${duration}** el <t:${createdTimestamp}:F> y el resultado es **${launch.result.value}**.`
           )
       ]
     };
