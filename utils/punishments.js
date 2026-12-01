@@ -65,11 +65,13 @@ async function runPunishment({
 
   sendAnnouncements(
     interaction.channel,
-    announcements(member).map(({ content }) => ({
+    announcements(member).map(({ content, channelId }) => ({
+      channelId,
       content,
       allowedMentions: { users: [member.id] }
     })),
-    tag
+    tag,
+    interaction.client
   );
 
   console.log(`${tag} ${interaction.user.tag} → ${member.user.tag}`);
@@ -140,11 +142,13 @@ async function runRelease({
 
   sendAnnouncements(
     interaction.channel,
-    announcements(member).map(({ content }) => ({
+    announcements(member).map(({ content, channelId }) => ({
+      channelId,
       content,
       allowedMentions: { users: [member.id] }
     })),
-    tag
+    tag,
+    interaction.client
   );
 
   console.log(`${tag} ${interaction.user.tag} → ${member.user.tag}`);

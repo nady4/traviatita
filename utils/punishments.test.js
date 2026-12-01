@@ -89,6 +89,7 @@ function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}
   const cachedRoles = new Set(memberRoles);
   const changes = [];
   const announcements = [];
+  const jailAnnouncements = [];
   const replies = [];
   let resolveFirstAnnouncement;
   const firstAnnouncement = new Promise((resolve) => {
@@ -133,6 +134,20 @@ function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}
     },
     inGuild: () => true,
     options: { getMember: () => member },
+    client: {
+      channels: {
+        async fetch(channelId) {
+          if (channelId === config.channels.jaula) {
+            return {
+              async send(payload) {
+                jailAnnouncements.push(payload);
+              }
+            };
+          }
+          throw new Error(`canal desconocido: ${channelId}`);
+        }
+      }
+    },
     channel: {
       async send(payload) {
         announcements.push(payload);
@@ -154,6 +169,7 @@ function makeInteraction(targetRoles, { announcementPromise, replyPromise } = {}
     announcements,
     changes,
     firstAnnouncement,
+    jailAnnouncements,
     interaction,
     memberRoles,
     replies
@@ -235,6 +251,20 @@ test("enjaular responde sin esperar a que terminen los anuncios públicos", asyn
   assert.equal(repliedBeforeAnnouncement, true);
 });
 
+test("enjaular envía un anuncio al canal del comando y otro a jaula", async () => {
+  const { announcements, interaction, jailAnnouncements } = makeInteraction([
+    config.roles.traviatense
+  ]);
+
+  await loadCommands().get("enjaular").execute(interaction);
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(announcements.length, 1);
+  assert.match(announcements[0].content, /ha sido enjaulade/);
+  assert.equal(jailAnnouncements.length, 1);
+  assert.match(jailAnnouncements[0].content, /¡Bienvenide a la cárcel/);
+});
+
 const punishmentCases = [
   {
     commandName: "cuckear",
@@ -260,7 +290,7 @@ const punishmentCases = [
       config.roles.admin500kg
     ],
     expectedRoles: [config.roles.preso],
-    expectedAnnouncements: 2
+    expectedAnnouncements: 1
   },
   {
     commandName: "desenjaular",

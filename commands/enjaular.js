@@ -52,6 +52,7 @@ module.exports = defineCommand({
             `Sólo puede ver y escribir en <#${CHANNEL_JAULA}>.`
         },
         {
+          channelId: CHANNEL_JAULA,
           content:
             `🔒 ¡Bienvenide a la cárcel, <@${member.id}>! ` +
             "A partir de ahora sólo tenés acceso a este canal. " +
@@ -67,7 +68,7 @@ module.exports = defineCommand({
         roleError: () =>
           '❌ No pude enjaular a esa persona (revisa mis permisos de "gestionar roles" y la jerarquía del rol).',
         success: (member) =>
-          `🔒 Enjaulaste a <@${member.id}>. Los anuncios se están enviando al canal del comando.`
+          `🔒 Enjaulaste a <@${member.id}>. Los anuncios se están enviando al canal del comando y a la jaula.`
       }
     });
   }

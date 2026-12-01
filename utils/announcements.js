@@ -1,7 +1,18 @@
-function sendAnnouncements(channel, payloads, tag) {
+function sendAnnouncements(channel, payloads, tag, client) {
   const sends = payloads.map((payload) => {
+    const { channelId, ...message } = payload;
+
     try {
-      return Promise.resolve(channel.send(payload));
+      if (!channelId) return Promise.resolve(channel.send(message));
+
+      return Promise.resolve(client?.channels?.fetch(channelId)).then(
+        (targetChannel) => {
+          if (typeof targetChannel?.send !== "function") {
+            throw new Error("canal de anuncios inválido");
+          }
+          return targetChannel.send(message);
+        }
+      );
     } catch (err) {
       return Promise.reject(err);
     }
