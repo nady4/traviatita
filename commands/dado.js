@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require("discord.js");
 const dado = require("../services/dado");
+const cuatroDado = require("../services/4dado");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -16,7 +17,21 @@ module.exports = {
 
   async execute(interaction) {
     const sides = interaction.options.getInteger("caras") ?? 100;
+    const createdAt = Date.now();
     const result = dado.resultStandard(sides);
     await interaction.reply(dado.buildView(interaction.user.id, result));
+
+    try {
+      const message = await interaction.fetchReply();
+      cuatroDado.recordDadoRoll({
+        channelId: interaction.channelId,
+        messageId: message.id,
+        userId: interaction.user.id,
+        result,
+        createdAt
+      });
+    } catch (err) {
+      console.error("🎲 [dado] ⚠️ no pude guardar la tirada histórica:", err.message);
+    }
   }
 };

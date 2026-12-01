@@ -14,65 +14,158 @@ const VALID_STATUSES = new Set([
   "completed",
   "failed"
 ]);
+const VALID_MODES = new Set(["future", "past"]);
 
 function createService({
   storage,
   now = Date.now,
-  chooseDelay = randomInt
+  chooseDelay = randomInt,
+  choosePast = randomInt,
+  choosePastIndex = randomInt
 } = {}) {
   const persistence = storage ?? create("4dado.json", TAG);
   let state = loadState();
   let started = false;
 
   function loadState() {
-    const raw = persistence.load({ launches: {} });
+    const raw = persistence.load({ launches: {}, dadoRolls: {} });
     const launches = {};
+    const dadoRolls = {};
 
     for (const [id, launch] of Object.entries(raw.launches ?? {})) {
+      const mode = launch?.mode ?? "future";
       if (
         launch?.id !== id ||
         !VALID_STATUSES.has(launch.status) ||
+        !VALID_MODES.has(mode) ||
         !/^\d{17,20}$/.test(launch.channelId ?? "") ||
         !/^\d{17,20}$/.test(launch.originalMessageId ?? "") ||
         !/^\d{17,20}$/.test(launch.userId ?? "") ||
         !Number.isFinite(Date.parse(launch.createdAt)) ||
         !Number.isFinite(Date.parse(launch.revealAt)) ||
         !Number.isInteger(launch.result?.sides) ||
-        !Number.isInteger(launch.result?.value)
+        !Number.isInteger(launch.result?.value) ||
+        (mode === "past" &&
+          (!/^[0-9a-f-]{36}$/i.test(launch.dadoRollId ?? "") ||
+            !Number.isFinite(Date.parse(launch.rollCreatedAt))))
       ) {
         continue;
       }
-      launches[id] = launch;
+      launches[id] = { ...launch, mode };
     }
 
-    return { launches };
+    for (const [id, roll] of Object.entries(raw.dadoRolls ?? {})) {
+      if (
+        roll?.id !== id ||
+        !/^\d{17,20}$/.test(roll.channelId ?? "") ||
+        !/^\d{17,20}$/.test(roll.messageId ?? "") ||
+        !/^\d{17,20}$/.test(roll.userId ?? "") ||
+        !Number.isFinite(Date.parse(roll.createdAt)) ||
+        !Number.isInteger(roll.result?.sides) ||
+        !Number.isInteger(roll.result?.value) ||
+        (roll.consumedBy !== null && typeof roll.consumedBy !== "string")
+      ) {
+        continue;
+      }
+      dadoRolls[id] = roll;
+    }
+
+    return { launches, dadoRolls };
   }
 
   function saveState() {
     persistence.save(state);
   }
 
-  function createLaunch({ channelId, originalMessageId, userId, result }) {
-    const delayMinutes = chooseDelay(0, MAX_DELAY_MINUTES + 1);
+  function recordDadoRoll({ channelId, messageId, userId, result, createdAt = now() }) {
+    const createdAtMs =
+      typeof createdAt === "number" ? createdAt : Date.parse(createdAt);
     if (
-      !Number.isInteger(delayMinutes) ||
-      delayMinutes < 0 ||
-      delayMinutes > MAX_DELAY_MINUTES
+      !/^\d{17,20}$/.test(channelId ?? "") ||
+      !/^\d{17,20}$/.test(messageId ?? "") ||
+      !/^\d{17,20}$/.test(userId ?? "") ||
+      !Number.isFinite(createdAtMs) ||
+      !Number.isInteger(result?.sides) ||
+      !Number.isInteger(result?.value) ||
+      result.value < 1 ||
+      result.value > result.sides
+    ) {
+      throw new Error("la tirada de /dado no es válida para persistir");
+    }
+
+    const existing = Object.values(state.dadoRolls).find(
+      (roll) => roll.channelId === channelId && roll.messageId === messageId
+    );
+    if (existing) return { ...existing, result: { ...existing.result } };
+
+    const roll = {
+      id: randomUUID(),
+      channelId,
+      messageId,
+      userId,
+      result: { name: result.name, sides: result.sides, value: result.value },
+      createdAt: new Date(createdAtMs).toISOString(),
+      consumedBy: null
+    };
+    state.dadoRolls[roll.id] = roll;
+    saveState();
+    return { ...roll, result: { ...roll.result } };
+  }
+
+  function createLaunch({ channelId, originalMessageId, userId, result }) {
+    const createdAt = now();
+    const id = randomUUID();
+    const createdAtIso = new Date(createdAt).toISOString();
+    const candidates = Object.values(state.dadoRolls).filter(
+      (roll) =>
+        roll.userId === userId &&
+        !roll.consumedBy &&
+        Date.parse(roll.createdAt) < createdAt
+    );
+    let pastRoll = null;
+
+    if (candidates.length > 0) {
+      const branch = choosePast(0, 2);
+      if (!Number.isInteger(branch) || branch < 0 || branch > 1) {
+        throw new Error("la elección temporal aleatoria no es válida");
+      }
+      if (branch === 1) {
+        const index = choosePastIndex(0, candidates.length);
+        if (!Number.isInteger(index) || index < 0 || index >= candidates.length) {
+          throw new Error("la tirada histórica aleatoria no es válida");
+        }
+        pastRoll = candidates[index];
+      }
+    }
+
+    const delayMinutes = pastRoll ? null : chooseDelay(0, MAX_DELAY_MINUTES + 1);
+    if (
+      !pastRoll &&
+      (!Number.isInteger(delayMinutes) ||
+        delayMinutes < 0 ||
+        delayMinutes > MAX_DELAY_MINUTES)
     ) {
       throw new Error("el tiempo aleatorio de revelación no es válido");
     }
 
-    const createdAt = now();
-    const id = randomUUID();
+    if (pastRoll) pastRoll.consumedBy = id;
     const launch = {
       id,
-      channelId,
-      originalMessageId,
+      channelId: pastRoll?.channelId ?? channelId,
+      originalMessageId: pastRoll?.messageId ?? originalMessageId,
+      commandChannelId: channelId,
+      commandMessageId: originalMessageId,
       userId,
-      result: { name: result.name, sides: result.sides, value: result.value },
+      result: pastRoll
+        ? { ...pastRoll.result }
+        : { name: result.name, sides: result.sides, value: result.value },
+      mode: pastRoll ? "past" : "future",
+      ...(pastRoll
+        ? { dadoRollId: pastRoll.id, rollCreatedAt: pastRoll.createdAt }
+        : {}),
       delayMinutes,
-      createdAt: new Date(createdAt).toISOString(),
-      revealAt: new Date(createdAt + delayMinutes * 60_000).toISOString(),
+      createdAt: createdAtIso,
+      revealAt: new Date(createdAt + (delayMinutes ?? 0) * 60_000).toISOString(),
       status: "pending"
     };
 
@@ -96,18 +189,19 @@ function createService({
   }
 
   function buildRevealView(launch) {
+    const rolledAt = launch.mode === "past" ? launch.rollCreatedAt : launch.createdAt;
     const elapsedMinutes = Math.max(
       0,
       Math.floor(
         (Date.parse(launch.deliveryStartedAt ?? launch.revealAt) -
-          Date.parse(launch.createdAt)) /
+          Date.parse(rolledAt)) /
           60_000
       )
     );
     const hours = Math.floor(elapsedMinutes / 60);
     const minutes = elapsedMinutes % 60;
     const duration = `${hours} ${hours === 1 ? "hora" : "horas"} y ${minutes} ${minutes === 1 ? "minuto" : "minutos"}`;
-    const createdTimestamp = Math.floor(Date.parse(launch.createdAt) / 1000);
+    const createdTimestamp = Math.floor(Date.parse(rolledAt) / 1000);
 
     return {
       embeds: [
@@ -238,7 +332,14 @@ function createService({
     );
   }
 
-  return { createLaunch, buildPendingView, buildRevealView, check, start };
+  return {
+    createLaunch,
+    recordDadoRoll,
+    buildPendingView,
+    buildRevealView,
+    check,
+    start
+  };
 }
 
 const service = createService();

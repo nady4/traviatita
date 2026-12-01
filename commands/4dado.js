@@ -28,7 +28,13 @@ module.exports = {
       result
     });
 
-    await interaction.editReply(cuatroDado.buildPendingView(interaction.user.id, sides, launch.revealAt));
+    await interaction.editReply(
+      cuatroDado.buildPendingView(
+        interaction.user.id,
+        launch.result.sides,
+        launch.revealAt
+      )
+    );
     cuatroDado.check(interaction.client).catch((err) => {
       console.error("🎲 [4dado] ⚠️ revisión inmediata:", err.message);
     });
