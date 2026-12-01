@@ -8,9 +8,18 @@ const COLOR = 0xff8ad8;
 const MAX_DELAY_MINUTES = 1440;
 const CHECK_INTERVAL_MS = 30_000;
 const DROP_CODES = new Set([10003, 10008, 50001, 50013]);
-const VALID_STATUSES = new Set(["pending", "delivering", "completed", "failed"]);
+const VALID_STATUSES = new Set([
+  "pending",
+  "delivering",
+  "completed",
+  "failed"
+]);
 
-function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}) {
+function createService({
+  storage,
+  now = Date.now,
+  chooseDelay = randomInt
+} = {}) {
   const persistence = storage ?? create("4dado.json", TAG);
   let state = loadState();
   let started = false;
@@ -45,7 +54,11 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
 
   function createLaunch({ channelId, originalMessageId, userId, result }) {
     const delayMinutes = chooseDelay(0, MAX_DELAY_MINUTES + 1);
-    if (!Number.isInteger(delayMinutes) || delayMinutes < 0 || delayMinutes > MAX_DELAY_MINUTES) {
+    if (
+      !Number.isInteger(delayMinutes) ||
+      delayMinutes < 0 ||
+      delayMinutes > MAX_DELAY_MINUTES
+    ) {
       throw new Error("el tiempo aleatorio de revelación no es válido");
     }
 
@@ -76,7 +89,7 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
         new EmbedBuilder()
           .setColor(COLOR)
           .setDescription(
-            `<@${userId}> tiró un dado de 4 dimensiones y 🎲 ${sides} caras, y obtuvo **?**.\n\n⏳ El resultado se revelará en <t:${revealTimestamp}:R>.\n\n🕒 Hora de revelación: <t:${revealTimestamp}:F>.`
+            `<@${userId}> tiró un 🎲 dado de 4 dimensiones y ${sides} caras, y obtuvo **?**.\n\n⏳ El resultado se revelará en <t:${revealTimestamp}:R>.\n\n🕒 Hora de revelación: <t:${revealTimestamp}:F>.`
           )
       ]
     };
@@ -85,7 +98,11 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
   function buildRevealView(launch) {
     const elapsedMinutes = Math.max(
       0,
-      Math.floor((Date.parse(launch.deliveryStartedAt ?? launch.revealAt) - Date.parse(launch.createdAt)) / 60_000)
+      Math.floor(
+        (Date.parse(launch.deliveryStartedAt ?? launch.revealAt) -
+          Date.parse(launch.createdAt)) /
+          60_000
+      )
     );
     const hours = Math.floor(elapsedMinutes / 60);
     const minutes = elapsedMinutes % 60;
@@ -117,7 +134,10 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
     let before;
 
     while (true) {
-      const messages = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+      const messages = await channel.messages.fetch({
+        limit: 100,
+        ...(before ? { before } : {})
+      });
       if (messages.size === 0) return null;
 
       let oldestId = null;
@@ -133,7 +153,8 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
       }
 
       if (reachedOriginal) return null;
-      if (oldestId === null || (before && oldestId >= BigInt(before))) return null;
+      if (oldestId === null || (before && oldestId >= BigInt(before)))
+        return null;
       before = oldestId.toString();
     }
   }
@@ -141,11 +162,17 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
   async function deliver(client, launch, recovering) {
     const channel = await client.channels.fetch(launch.channelId);
     if (!channel?.isTextBased?.() || !channel.messages) {
-      throw Object.assign(new Error("el canal no permite responder mensajes"), { code: 10003 });
+      throw Object.assign(new Error("el canal no permite responder mensajes"), {
+        code: 10003
+      });
     }
 
     if (recovering) {
-      const existing = await findExistingReveal(channel, launch, client.user?.id);
+      const existing = await findExistingReveal(
+        channel,
+        launch,
+        client.user?.id
+      );
       if (existing) {
         launch.status = "completed";
         launch.revealMessageId = existing.id;
@@ -186,7 +213,10 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
           try {
             saveState();
           } catch (saveError) {
-            console.error(`${TAG} ⚠️ no pude guardar el lanzamiento fallido:`, saveError.message);
+            console.error(
+              `${TAG} ⚠️ no pude guardar el lanzamiento fallido:`,
+              saveError.message
+            );
           }
         }
         console.error(`${TAG} ⚠️ lanzamiento ${launch.id}:`, err.message);
@@ -199,10 +229,13 @@ function createService({ storage, now = Date.now, chooseDelay = randomInt } = {}
   function start(client) {
     if (started) return;
     started = true;
-    const run = () => check(client).catch((err) => console.error(`${TAG} ⚠️`, err.message));
+    const run = () =>
+      check(client).catch((err) => console.error(`${TAG} ⚠️`, err.message));
     run();
     setInterval(run, CHECK_INTERVAL_MS);
-    console.log(`${TAG} ✅ revelaciones pendientes revisadas cada ${CHECK_INTERVAL_MS / 1000} s`);
+    console.log(
+      `${TAG} ✅ revelaciones pendientes revisadas cada ${CHECK_INTERVAL_MS / 1000} s`
+    );
   }
 
   return { createLaunch, buildPendingView, buildRevealView, check, start };
