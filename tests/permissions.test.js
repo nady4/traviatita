@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const config = require("../config");
 const { adminRoleIds, hasAdminRole } = require("../utils/permissions");
-const desenjaular = require("../commands/desenjaular");
+const liberar = require("../commands/liberar");
 const travestir = require("../services/travestir");
 
 test("200kg and 500kg share the privileged command role check", () => {
@@ -40,9 +40,9 @@ test("200kg and 500kg share the privileged command role check", () => {
   assert.equal(travestir.canUse(member500kg), true);
 });
 
-test("500kg can pass the actual desenjaular command role gate", async () => {
+test("500kg can pass the actual liberar command role gate", async () => {
   const replies = [];
-  await desenjaular.execute({
+  await liberar.execute({
     inGuild: () => true,
     member: {
       roles: { cache: new Set([config.roles.admin500kg]) }

@@ -197,11 +197,11 @@ for (const {
     successPattern: /Cuckeaste/
   },
   {
-    commandName: "desenjaular",
+    commandName: "liberar",
     initialRoles: [config.roles.preso],
     expectedRoles: [config.roles.traviatense],
     expectedAnnouncements: 2,
-    successPattern: /Desenjaulaste/
+    successPattern: /Liberaste/
   }
 ]) {
   test(`${commandName} aplica los cambios antes de esperar la respuesta final`, async () => {
@@ -280,7 +280,7 @@ test("enjaular envía un anuncio a general y otro a jaula", async () => {
   assert.match(jailAnnouncements[0].content, /¡Bienvenide a la cárcel/);
 });
 
-test("desenjaular envía un anuncio a general y otro a jaula", async () => {
+test("liberar envía un anuncio a general y otro a jaula", async () => {
   const {
     announcements,
     generalAnnouncements,
@@ -288,12 +288,12 @@ test("desenjaular envía un anuncio a general y otro a jaula", async () => {
     jailAnnouncements
   } = makeInteraction([config.roles.preso]);
 
-  await loadCommands().get("desenjaular").execute(interaction);
+  await loadCommands().get("liberar").execute(interaction);
   await new Promise((resolve) => setImmediate(resolve));
 
   assert.equal(announcements.length, 0);
   assert.equal(generalAnnouncements.length, 1);
-  assert.match(generalAnnouncements[0].content, /ha sido desenjaulade/);
+  assert.match(generalAnnouncements[0].content, /ha sido liberade/);
   assert.equal(jailAnnouncements.length, 1);
   assert.match(jailAnnouncements[0].content, /salió de la cárcel/);
 });
@@ -326,7 +326,7 @@ const punishmentCases = [
     expectedAnnouncements: 2
   },
   {
-    commandName: "desenjaular",
+    commandName: "liberar",
     initialRoles: [config.roles.preso],
     expectedRoles: [config.roles.traviatense],
     expectedAnnouncements: 2
