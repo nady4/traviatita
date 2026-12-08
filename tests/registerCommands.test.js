@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { Routes } = require("discord.js");
-const { registerCommands } = require("./registerCommands");
+const { registerCommands } = require("../utils/registerCommands");
 
 const applicationId = "12345678901234567";
 const guildId = "23456789012345678";

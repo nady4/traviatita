@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
 const test = require("node:test");
-const { startRenderKeepAlive } = require("./renderKeepAlive");
+const { startRenderKeepAlive } = require("../utils/renderKeepAlive");
 
 const logger = { log() {}, error() {} };
 

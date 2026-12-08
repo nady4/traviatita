@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const config = require("../config");
 const { loadCommands } = require("../handlers/loadCommands");
-const { runPunishment } = require("./punishments");
+const { runPunishment } = require("../utils/punishments");
 
 test("runPunishment quita roles previos sin sobrescribir el rol recién asignado", async () => {
   const previousRoles = [

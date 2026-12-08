@@ -6,7 +6,7 @@ process.env.STOCK_CHECK_MINUTES ||= "1";
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const config = require("../config");
-const { createCounter, createHandler } = require("./conteo");
+const { createCounter, createHandler } = require("../services/conteo");
 
 test("the counter advances and persists the next number", () => {
   const saved = [];

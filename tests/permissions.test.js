@@ -6,7 +6,7 @@ process.env.TWEET_CHECK_MINUTES ||= "5";
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const config = require("../config");
-const { adminRoleIds, hasAdminRole } = require("./permissions");
+const { adminRoleIds, hasAdminRole } = require("../utils/permissions");
 const desenjaular = require("../commands/desenjaular");
 const travestir = require("../services/travestir");
 

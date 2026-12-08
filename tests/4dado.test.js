@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const command = require("../commands/4dado");
-const { createService, MAX_DELAY_MINUTES } = require("./4dado");
+const { createService, MAX_DELAY_MINUTES } = require("../services/4dado");
 
 const CHANNEL_ID = "100000000000000001";
 const ORIGINAL_ID = "100000000000000002";
@@ -82,7 +82,7 @@ test("4dado reutiliza la opción caras de /dado", () => {
 });
 
 test("la tirada pasada elimina el acuse inicial y publica solo la revelación histórica", async () => {
-  const service = require("./4dado");
+  const service = require("../services/4dado");
   const originalCreateLaunch = service.createLaunch;
   const originalCheck = service.check;
   const originalPendingView = service.buildPendingView;

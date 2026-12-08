@@ -29,7 +29,7 @@ test("dado usa una opción de caras y un valor predeterminado de 100", async () 
       assert.equal(embed.color, 0xff8ad8);
       const result = embed.description.match(
         new RegExp(
-          `<@user-id> tiró un dado de 🎲 ${sides} y sacó \\*\\*(\\d+)\\*\\*\\.`
+          `<@user-id> tiró un dado de 🎲 \\*\\*${sides}\\*\\* y sacó \\*\\*(\\d+)\\*\\*\\.`
         )
       );
       assert.ok(result);

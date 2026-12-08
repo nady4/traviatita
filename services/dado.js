@@ -1,7 +1,7 @@
-const { randomInt } = require('crypto');
-const { EmbedBuilder } = require('discord.js');
+const { randomInt } = require("crypto");
+const { EmbedBuilder } = require("discord.js");
 
-const TAG = '🎲 [dado]';
+const TAG = "🎲 [dado]";
 
 const MAX_SIDES = 1_000_000;
 
@@ -13,7 +13,7 @@ function resultStandard(sides) {
   return {
     name: `d${sides}`,
     sides,
-    value: roll(sides),
+    value: roll(sides)
   };
 }
 
@@ -23,9 +23,9 @@ function buildView(userId, r) {
       new EmbedBuilder()
         .setColor(0xff8ad8)
         .setDescription(
-          `<@${userId}> tiró un dado de 🎲 ${r.sides} y sacó **${r.value}**.`
-        ),
-    ],
+          `<@${userId}> tiró un dado de 🎲 **${r.sides}** y sacó **${r.value}**.`
+        )
+    ]
   };
 }
 
@@ -34,5 +34,5 @@ module.exports = {
   resultStandard,
   buildView,
   MAX_SIDES,
-  TAG,
+  TAG
 };

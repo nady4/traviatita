@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const { MessageFlags } = require("discord.js");
 const event = require("../events/interactionCreate");
-const { editDeferredReply } = require("./interactionResponse");
+const { editDeferredReply } = require("../utils/interactionResponse");
 
 test("un error tras deferReply edita la respuesta pendiente en lugar de dejarla pensando", async () => {
   const calls = [];

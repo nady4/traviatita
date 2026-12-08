@@ -13,7 +13,7 @@ const {
   markRoleMessagesCurrent,
   rebuildMessageIfRequested,
   shouldRebuildRoleMessages
-} = require("./autoroles");
+} = require("../services/autoroles");
 
 test("identity role message keeps chaser and femboy below cis", () => {
   const identity = config.roleGroups.find((group) => group.id === "identidad");

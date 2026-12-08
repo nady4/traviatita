@@ -5,7 +5,7 @@ process.env.STOCK_CHECK_MINUTES ||= "1";
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { meetsSpamThreshold } = require("./spam");
+const { meetsSpamThreshold } = require("../services/spam");
 
 test("spam threshold requires three distinct channels", () => {
   assert.equal(

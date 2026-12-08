@@ -33,6 +33,7 @@ async function memberStats(guild) {
     cuck: [],
     otokonoko: 0,
     astrovials: 0,
+    admin500kg: [],
     admin200kg: [],
     admin150kg: []
   };
@@ -50,6 +51,8 @@ async function memberStats(guild) {
     if (member.roles.cache.has(roles.cuck)) data.cuck.push(member.id);
     if (member.roles.cache.has(roles.otokonoko)) data.otokonoko++;
     if (member.roles.cache.has(roles.astrovials)) data.astrovials++;
+    if (member.roles.cache.has(roles.admin500kg))
+      data.admin500kg.push(member.id);
     if (member.roles.cache.has(roles.admin200kg))
       data.admin200kg.push(member.id);
     if (member.roles.cache.has(roles.admin150kg))
@@ -118,6 +121,7 @@ function buildEmbed(guild, stats) {
         name: "🏷️ Roles",
         value:
           `👑 Owner: <@${owner}>\n` +
+          `💎 500kg (**${numberFmt.format(stats.admin500kg.length)}**): ${mentionList(stats.admin500kg)}\n` +
           `🛡️ 200kg (**${numberFmt.format(stats.admin200kg.length)}**): ${mentionList(stats.admin200kg)}\n` +
           `🔑 150kg (**${numberFmt.format(stats.admin150kg.length)}**): ${mentionList(stats.admin150kg)}\n` +
           `✅ 100kg: **${numberFmt.format(stats.verificado100kg)}**\n` +
