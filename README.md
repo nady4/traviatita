@@ -49,18 +49,21 @@ npm run dev
 | ----------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
 | `TOKEN`                 | ✅ Sí       | Token del bot de Discord.                                                                        |
 | `GUILD_ID`              | ➖ No       | Servidor donde se registran los comandos (actualización instantánea). Si no se define, se registran globalmente. |
-| `STATE_DIR`             | ➖ No       | Carpeta donde se guardan los JSON de estado (excepto `data/autoroles.json`). Si no se define, se usa `data/`. |
+| `DATABASE_URL`          | ➖ No       | Cadena de conexión PostgreSQL (recomendado: URL pooled de Neon). Si se define, los estados se guardan en la base; si no, se usan JSON locales. |
+| `STATE_DIR`             | ➖ No       | Carpeta local para los JSON de estado cuando no se configura `DATABASE_URL` (excepto `data/autoroles.json`). Si no se define, se usa `data/`. |
 | `TWEET_USER_ID`         | ✅ Sí       | Usuario que recibe por DM el link para twittear en `/traviatweet`.                               |
 | `TWEET_CHECK_MINUTES`   | ✅ Sí       | Cada cuántos minutos se revisa `x.com/traviatitatan` mientras haya tweets pendientes.            |
 | `STOCK_CHECK_MINUTES`   | ✅ Sí       | Cada cuántos minutos se revisa el stock de Otokonoko y Astrovials.                               |
 | `STOCK_SUMMARY_TZ`      | ➖ No       | Zona horaria IANA para los resúmenes de viales ingresados (diario, semanal y mensual). Por defecto `America/Argentina/Buenos_Aires`. |
 | `SELF_PING_URL`         | ➖ No       | URL pública alternativa para el auto-ping en Render; por defecto usa `RENDER_EXTERNAL_URL`.       |
 
-Los IDs de canales, roles y emojis están en `config/ids.json`, versionado en el repositorio. Los IDs de los mensajes de autoasignación se guardan en `data/autoroles.json`, que también se versiona. `.env` guarda el token, el servidor de comandos, la carpeta de estado, el usuario de Twitter, los intervalos, la zona horaria y, opcionalmente, `SELF_PING_URL`.
+Los IDs de canales, roles y emojis están en `config/ids.json`, versionado en el repositorio. Los IDs de los mensajes de autoasignación se guardan en `data/autoroles.json`, que también se versiona y no se migra a la base. Al iniciar con `DATABASE_URL`, el bot crea `bot_state` a partir de `migrations/001_bot_state.sql`, importa una sola vez los archivos JSON de estado que todavía no existan en Neon y usa la base como fuente principal; no elimina los archivos originales. Las escrituras pendientes se vacían al recibir `SIGINT` o `SIGTERM`. Sin `DATABASE_URL`, se mantiene el almacenamiento JSON y puede usarse `STATE_DIR`.
+
+En bot-hosting.net, agregá `DATABASE_URL` como variable secreta con la URL pooled de Neon (`DATABASE_URL` en el panel de Neon). La variable local `.env` no se publica ni configura automáticamente el hosting.
 
 En Render, con `RENDER=true` y el `PORT` que asigna la plataforma, el bot expone `GET /health` y se hace un auto-ping cada 30 segundos si está definida `RENDER_EXTERNAL_URL` o `SELF_PING_URL`. Fuera de Render esta funcionalidad queda desactivada.
 
-`config/index.js` carga `.env` y `config/ids.json` una sola vez y valida al arrancar que no falte `TOKEN`, `TWEET_USER_ID`, `TWEET_CHECK_MINUTES` ni `STOCK_CHECK_MINUTES`, que `GUILD_ID` y `TWEET_USER_ID` sean IDs de Discord válidos y que los intervalos sean enteros positivos.
+`config/index.js` carga `.env` y `config/ids.json` una sola vez y valida al arrancar que no falte `TOKEN`, `TWEET_USER_ID`, `TWEET_CHECK_MINUTES` ni `STOCK_CHECK_MINUTES`, que `GUILD_ID` y `TWEET_USER_ID` sean IDs de Discord válidos y que los intervalos sean enteros positivos. `DATABASE_URL` es opcional para desarrollo local; en producción debe configurarse como variable secreta del hosting.
 
 <br>
 

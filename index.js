@@ -3,6 +3,7 @@ const config = require("./config");
 const { loadCommands } = require("./handlers/loadCommands");
 const { loadEvents } = require("./handlers/loadEvents");
 const { startRenderKeepAlive } = require("./utils/renderKeepAlive");
+const { close: closeStore, initialize: initializeStore } = require("./lib/store");
 
 const keepAlive = startRenderKeepAlive();
 
@@ -41,19 +42,33 @@ process.on("uncaughtException", (err) => {
   console.error("⚠️ [proceso] excepción no capturada:", err.stack ?? err.message);
 });
 
-client.commands = loadCommands();
-loadEvents(client);
+async function start() {
+  await initializeStore();
+  client.commands = loadCommands();
+  loadEvents(client);
+  await client.login(config.token);
+}
 
-client.login(config.token).catch((err) => {
-  console.error("⚠️ no pude conectar:", err.message);
+start().catch(async (err) => {
+  console.error("⚠️ no pude iniciar:", err.message);
+  await Promise.allSettled([keepAlive?.close(), closeStore()]);
   process.exit(1);
 });
 
+let shutdownPromise;
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
+    if (shutdownPromise) return;
     console.log(`\n${signal} recibido, cerrando...`);
-    Promise.allSettled([client.destroy(), keepAlive?.close()]).finally(() =>
-      process.exit(0)
-    );
+    shutdownPromise = (async () => {
+      await Promise.allSettled([client.destroy(), keepAlive?.close()]);
+      try {
+        await closeStore();
+      } catch (err) {
+        console.error("⚠️ no pude vaciar la persistencia:", err.message);
+        process.exitCode = 1;
+      }
+      process.exit(process.exitCode ?? 0);
+    })();
   });
 }
