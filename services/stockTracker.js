@@ -162,7 +162,7 @@ function createStockTracker({
           );
           await announceStockChange({
             client,
-            channelId: channels.stock,
+            channelId: channels.stockAlerts,
             roleId,
             title,
             url: productUrl(p),
