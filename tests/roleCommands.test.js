@@ -98,11 +98,11 @@ test("ascender anuncia en el canal el rol asignado", async () => {
 
   assert.equal(
     announcements[0].content,
-    `⬆️ <@target> ha sido ascendide a <@&${config.roles.verificado100kg}>.`
+    "⬆️ <@target> ha sido ascendide a 100kg."
   );
   assert.deepEqual(announcements[0].allowedMentions, {
     users: ["target"],
-    roles: [config.roles.verificado100kg]
+    roles: []
   });
 });
 
@@ -136,11 +136,11 @@ test("descender anuncia en el canal el rol asignado", async () => {
 
   assert.equal(
     announcements[0].content,
-    `⬇️ <@target> ha sido descendide a <@&${config.roles.verificado100kg}>.`
+    "⬇️ <@target> ha sido descendide a 100kg."
   );
   assert.deepEqual(announcements[0].allowedMentions, {
     users: ["target"],
-    roles: [config.roles.verificado100kg]
+    roles: []
   });
 });
 

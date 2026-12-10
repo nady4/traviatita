@@ -106,10 +106,10 @@ module.exports = defineCommand({
       interaction.channel,
       [
         {
-          content: `⬆️ <@${member.id}> ha sido ascendide a <@&${nextRole}>.`,
+          content: `⬆️ <@${member.id}> ha sido ascendide a ${nextLabel}.`,
           allowedMentions: {
             users: [member.id],
-            roles: [nextRole]
+            roles: []
           }
         }
       ],
