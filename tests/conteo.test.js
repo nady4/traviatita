@@ -89,3 +89,34 @@ test("a wrong number gets a red-cross reaction and a public pink embed", async (
   assert.match(sent[0].embeds[0].data.description, /vuelve a empezar desde \*\*1\*\*/);
   assert.equal(counter.nextNumber, "1");
 });
+test("a new record is announced in the counting channel", async () => {
+  const sent = [];
+  const counter = createCounter({ nextNumber: "10", record: "9" });
+  const handle = createHandler(counter);
+
+  await handle({
+    channelId: config.channels.conteo,
+    author: { id: "user-1", bot: false },
+    content: "10",
+    async react() {},
+    channel: { async send(payload) { sent.push(payload); } }
+  });
+
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].embeds[0].data.color, 0xf1c40f);
+  assert.match(sent[0].embeds[0].data.title, /récord de conteo/i);
+  assert.match(sent[0].embeds[0].data.description, /\*\*10\*\*/);
+  assert.equal(counter.record, "10");
+});
+
+test("mistakes reset the streak but keep the record", () => {
+  const counter = createCounter({ nextNumber: "5", record: "9" });
+
+  assert.equal(counter.check("5").record, false);
+  assert.equal(counter.check("6").record, false);
+  assert.equal(counter.check("5").record, false);
+  assert.equal(counter.nextNumber, "1");
+  assert.equal(counter.record, "9");
+  assert.equal(counter.check("1").record, false);
+  assert.equal(counter.record, "9");
+});

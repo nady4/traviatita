@@ -13,6 +13,7 @@ const autoroles = require("../services/autoroles");
 const logs = require("../services/logs");
 const spam = require("../services/spam");
 const cuatroDado = require("../services/4dado");
+const bateria = require("../services/bateria");
 
 module.exports = {
   name: Events.ClientReady,
@@ -45,5 +46,6 @@ module.exports = {
     logs.start(client);
     spam.start(client);
     cuatroDado.start(client);
+    bateria.start(client);
   }
 };

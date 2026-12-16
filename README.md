@@ -77,7 +77,7 @@ En Render, con `RENDER=true` y el `PORT` que asigna la plataforma, el bot expone
 | 🚀 `/astrovials`     | Muestra el stock actual de Astrovials con botones para suscribirse o desuscribirse de los avisos.         |
 | 🔔 `/hormonas`       | Configura recordatorios por DM (12 h, 1 día, 36 h, 5 días, 1 sem, 2 sem o 1 mes).                         |
 | ⏳ `/dias`           | Registra la fecha de inicio de HRT y muestra el tiempo transcurrido.                                      |
-| 💥 `/quilombo`       | Cuenta los días sin quilombos; incluye un botón para reiniciar la cuenta (solo roles autorizados).        |
+| 💥 `/quilombo`       | Cuenta los días sin quilombos; incluye un botón para reiniciar la cuenta (solo roles autorizados) y anuncia cada reinicio en `general`. |
 | 🎲 `/dado`           | Tira dados d3–d100, un dX personalizado o un número al azar en un rango.                                  |
 | 📊 `/stats`          | Muestra miembros, roles, altas y bajas, stock y racha sin quilombos.                                      |
 | 🏳️‍⚧️ `/travestir`      | Asigna el rol traviatense a todo el servidor, excepto bots (solo rol 200kg).                              |
@@ -93,7 +93,7 @@ En Render, con `RENDER=true` y el `PORT` que asigna la plataforma, el bot expone
 
 ## 🔢 Conteo comunitario
 
-En el canal `config.channels.conteo`, las personas (no bots ni webhooks) cuentan en orden desde 1. Cada número correcto recibe ✅; si alguien se equivoca, recibe ❌, el bot publica un aviso con barra rosa y el conteo vuelve a 1. El avance se conserva al reiniciar el bot.
+En el canal `config.channels.conteo`, las personas (no bots ni webhooks) cuentan en orden desde 1. Cada número correcto recibe ✅; si alguien se equivoca, recibe ❌, el bot publica un aviso con barra rosa y el conteo vuelve a 1. Al superar el récord histórico, el bot anuncia el nuevo récord en el canal de conteo. El avance y el récord se conservan al reiniciar el bot.
 
 <br>
 

@@ -10,7 +10,7 @@ const { getTextChannel, timestamp } = require("../utils/discord");
 const { hasAnyRole } = require("../utils/permissions");
 
 const TAG = "💥 [quilombo]";
-const ANNOUNCE_CHANNEL_ID = channels.quilombo;
+const ANNOUNCE_CHANNEL_ID = channels.general;
 const RESET_ROLES = [roles.admin500kg, roles.admin200kg];
 const STORE = store.create("quilombo.json", TAG);
 
