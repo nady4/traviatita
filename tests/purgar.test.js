@@ -173,6 +173,38 @@ test("purgar reports missing channel permissions instead of a generic scan error
   assert.match(replies[0], /No se baneó a nadie/);
 });
 
+test("purgar defers before fetching the bot member for the ban permission check", async () => {
+  const events = [];
+  const guild = makeGuild([], [
+    { id: "silent", user: { bot: false } }
+  ]);
+  guild.members.me = null;
+  guild.members.fetchMe = async () => {
+    events.push("fetchMe");
+    return { permissions: { has: () => false } };
+  };
+
+  await purgar.execute({
+    guild,
+    guildId: "guild",
+    user: { id: "requester" },
+    member: { roles: { cache: new Set([config.roles.admin500kg]) } },
+    inGuild: () => true,
+    async deferReply() {
+      events.push("deferReply");
+    },
+    async reply() {
+      events.push("reply");
+    },
+    async editReply(payload) {
+      events.push("editReply");
+      assert.match(payload.content, /permiso de banear miembros/);
+    }
+  });
+
+  assert.deepEqual(events, ["deferReply", "fetchMe", "editReply"]);
+});
+
 test("purgar command is available to 500kg and denies other roles", async () => {
   assert.equal(purgar.data.name, "purgar");
 

@@ -48,15 +48,16 @@ module.exports = defineCommand({
   roleMessage: "🚫 Solo quienes tienen el rol 200kg o 500kg pueden usar este comando.",
 
   async run(interaction) {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
     if (!(await botCanBan(interaction.guild))) {
-      await interaction.reply({
-        content: "❌ Necesito el permiso de banear miembros para ejecutar una purga.",
-        flags: MessageFlags.Ephemeral
-      });
+      await editDeferredReply(
+        interaction,
+        "❌ Necesito el permiso de banear miembros para ejecutar una purga.",
+        TAG
+      );
       return;
     }
-
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     let silentIds;
     try {
