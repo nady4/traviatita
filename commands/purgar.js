@@ -45,11 +45,10 @@ module.exports = defineCommand({
 
   guildOnly: true,
   roles: adminRoleIds(),
+  deferReply: true,
   roleMessage: "🚫 Solo quienes tienen el rol 200kg o 500kg pueden usar este comando.",
 
   async run(interaction) {
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-
     if (!(await botCanBan(interaction.guild))) {
       await editDeferredReply(
         interaction,

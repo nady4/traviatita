@@ -198,26 +198,77 @@ test("purgar defers before fetching the bot member for the ban permission check"
     },
     async editReply(payload) {
       events.push("editReply");
-      assert.match(payload.content, /permiso de banear miembros/);
+      assert.match(payload, /permiso de banear miembros/);
     }
   });
 
   assert.deepEqual(events, ["deferReply", "fetchMe", "editReply"]);
 });
 
-test("purgar command is available to 500kg and denies other roles", async () => {
+test("purgar acknowledges before checking whether the caller has an allowed role", async () => {
   assert.equal(purgar.data.name, "purgar");
 
-  const replies = [];
+  const events = [];
+  let deferred = false;
   await purgar.execute({
-    inGuild: () => true,
-    member: { roles: { cache: new Set(["otro-rol"]) } },
-    reply: async (payload) => replies.push(payload)
+    inGuild() {
+      return true;
+    },
+    member: {
+      roles: {
+        cache: {
+          has() {
+            events.push("hasRole");
+            return false;
+          }
+        }
+      }
+    },
+    async deferReply() {
+      events.push("deferReply");
+      deferred = true;
+    },
+    get deferred() {
+      return deferred;
+    },
+    async editReply(payload) {
+      events.push("editReply");
+      assert.equal(payload.flags, undefined);
+      assert.match(payload.content, /200kg o 500kg/);
+    },
+    async reply() {
+      events.push("reply");
+    }
   });
 
-  assert.equal(replies.length, 1);
-  assert.equal(replies[0].flags, MessageFlags.Ephemeral);
-  assert.match(replies[0].content, /200kg o 500kg/);
+  assert.deepEqual(events, [
+    "deferReply",
+    "hasRole",
+    "hasRole",
+    "editReply"
+  ]);
+});
+
+test("purgar remains available to both 200kg and 500kg roles", async () => {
+  for (const roleId of [config.roles.admin200kg, config.roles.admin500kg]) {
+    const guild = makeGuild([], []);
+    guild.members.me.permissions = { has: () => true };
+    const replies = [];
+
+    await purgar.execute({
+      guild,
+      guildId: "guild",
+      user: { id: "requester" },
+      member: { roles: { cache: new Set([roleId]) } },
+      inGuild: () => true,
+      async deferReply() {},
+      async editReply(payload) {
+        replies.push(payload);
+      }
+    });
+
+    assert.match(replies[0], /No encontré miembros humanos/);
+  }
 });
 
 test("PURGAR only accepts the original requester with a privileged role", async () => {
