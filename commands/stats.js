@@ -7,6 +7,7 @@ const astrovials = require("../services/astrovials");
 const { timestamp } = require("../utils/discord");
 const { defineCommand } = require("../utils/command");
 const { editDeferredReply } = require("../utils/interactionResponse");
+const { fetchAllGuildMembers } = require("../services/guildMembers");
 
 const TAG = "📊 [stats]";
 const CACHE_MS = 60_000;
@@ -22,7 +23,9 @@ async function memberStats(guild) {
     return cached.data;
   }
 
-  const members = await guild.members.fetch({ time: MEMBER_FETCH_TIMEOUT_MS });
+  const members = await fetchAllGuildMembers(guild, {
+    time: MEMBER_FETCH_TIMEOUT_MS
+  });
   const data = {
     total: members.size,
     humans: 0,

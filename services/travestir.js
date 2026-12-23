@@ -1,5 +1,6 @@
 const { roles } = require("../config");
 const { hasAdminRole } = require("../utils/permissions");
+const { fetchAllGuildMembers } = require("./guildMembers");
 
 const TAG = "🏳️‍⚧️ [travestir]";
 
@@ -16,7 +17,7 @@ function canUse(interaction) {
 }
 
 async function assignAll(guild) {
-  const members = await guild.members.fetch();
+  const members = await fetchAllGuildMembers(guild);
   let added = 0;
   let already = 0;
   let skipped = 0;

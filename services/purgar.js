@@ -1,4 +1,5 @@
-const { ChannelType } = require("discord.js");
+const { ChannelType, PermissionFlagsBits } = require("discord.js");
+const { fetchAllGuildMembers } = require("./guildMembers");
 
 const MESSAGE_CHANNEL_TYPES = new Set([
   ChannelType.GuildText,
@@ -6,6 +7,24 @@ const MESSAGE_CHANNEL_TYPES = new Set([
   ChannelType.GuildVoice,
   ChannelType.GuildStageVoice
 ]);
+const HISTORY_PERMISSIONS = [
+  [PermissionFlagsBits.ViewChannel, "Ver canal"],
+  [PermissionFlagsBits.ReadMessageHistory, "Leer historial de mensajes"]
+];
+
+function requirePermissions(channel, botMember, requiredPermissions) {
+  const permissions = channel.permissionsFor?.(botMember);
+  const missing = requiredPermissions
+    .filter(([permission]) => !permissions?.has(permission))
+    .map(([, label]) => label);
+
+  if (missing.length > 0) {
+    const channelName = channel.name ? `#${channel.name}` : channel.id;
+    throw new Error(
+      `Faltan permisos del bot en ${channelName}: ${missing.join(", ")}.`
+    );
+  }
+}
 
 function collectionValues(collection) {
   if (!collection) return [];
@@ -59,7 +78,7 @@ async function scanArchivedThreads(channel, type, scan, silentIds) {
 }
 
 async function findSilentMembers(guild) {
-  const members = await guild.members.fetch();
+  const members = await fetchAllGuildMembers(guild);
   const silentIds = new Set(
     collectionValues(members)
       .filter((member) => !member.user.bot && member.id !== guild.ownerId)
@@ -67,6 +86,7 @@ async function findSilentMembers(guild) {
   );
   if (silentIds.size === 0) return [];
 
+  const botMember = guild.members.me ?? (await guild.members.fetchMe());
   const channels = await guild.channels.fetch();
   const scanned = new Set();
 
@@ -74,10 +94,11 @@ async function findSilentMembers(guild) {
     if (!channel?.id || scanned.has(channel.id) || silentIds.size === 0) return;
     scanned.add(channel.id);
     try {
+      requirePermissions(channel, botMember, HISTORY_PERMISSIONS);
       await scanMessages(channel, silentIds);
     } catch (err) {
       throw new Error(
-        `No pude leer el historial de ${channel.name ? `#${channel.name}` : channel.id}: ${err.message}`
+        `No pude leer el historial de ${channel.name ? `#${channel.name}` : channel.id}. El bot necesita Ver canal y Leer historial de mensajes: ${err.message}`
       );
     }
   }
@@ -87,6 +108,10 @@ async function findSilentMembers(guild) {
     if (!channel.threads || silentIds.size === 0) continue;
 
     try {
+      requirePermissions(channel, botMember, [
+        ...HISTORY_PERMISSIONS,
+        [PermissionFlagsBits.ManageThreads, "Gestionar hilos"]
+      ]);
       const active = await channel.threads.fetchActive();
       for (const thread of collectionValues(active)) await scan(thread);
 
@@ -95,7 +120,7 @@ async function findSilentMembers(guild) {
       }
     } catch (err) {
       throw new Error(
-        `No pude revisar todos los threads de ${channel.name ? `#${channel.name}` : channel.id}: ${err.message}`
+        `No pude revisar todos los threads de ${channel.name ? `#${channel.name}` : channel.id}. El bot necesita Ver canal y Leer historial de mensajes; para hilos privados archivados también necesita Gestionar hilos: ${err.message}`
       );
     }
   }

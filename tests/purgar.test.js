@@ -5,7 +5,11 @@ process.env.TWEET_CHECK_MINUTES ||= "5";
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { ChannelType, MessageFlags } = require("discord.js");
+const {
+  ChannelType,
+  MessageFlags,
+  PermissionFlagsBits
+} = require("discord.js");
 const config = require("../config");
 const { findSilentMembers } = require("../services/purgar");
 const purgar = require("../commands/purgar");
@@ -16,6 +20,9 @@ function createChannel(id, type, messages = []) {
     id,
     name: id,
     type,
+    permissionsFor() {
+      return { has: () => true };
+    },
     messages: {
       async fetch() {
         return new Map(
@@ -37,7 +44,10 @@ function createChannel(id, type, messages = []) {
 function makeGuild(channels, members) {
   return {
     ownerId: "owner",
+    memberCount: members.length,
     members: {
+      me: { id: "bot" },
+      cache: new Map(members.map((member) => [member.id, member])),
       async fetch() {
         return new Map(members.map((member) => [member.id, member]));
       }
@@ -69,6 +79,20 @@ test("findSilentMembers scans message channels and active threads, excluding bot
   ]);
 
   assert.deepEqual(await findSilentMembers(guild), ["silent"]);
+});
+
+test("findSilentMembers reuses a complete member cache instead of requesting opcode 8", async () => {
+  const guild = makeGuild([], [
+    { id: "silent", user: { bot: false } }
+  ]);
+  let fetchCalls = 0;
+  guild.members.fetch = async () => {
+    fetchCalls++;
+    throw new Error("unexpected full member request");
+  };
+
+  assert.deepEqual(await findSilentMembers(guild), ["silent"]);
+  assert.equal(fetchCalls, 0);
 });
 
 test("findSilentMembers paginates archived threads", async () => {
@@ -108,6 +132,45 @@ test("findSilentMembers fails closed when channel history cannot be read", async
   ]);
 
   await assert.rejects(findSilentMembers(guild), /historial de #privado/);
+});
+
+test("findSilentMembers explains when the bot cannot inspect archived private threads", async () => {
+  const channel = createChannel("foro", ChannelType.GuildForum);
+  channel.permissionsFor = () => ({
+    has: (permission) => permission !== PermissionFlagsBits.ManageThreads
+  });
+  const guild = makeGuild([channel], [
+    { id: "silent", user: { bot: false } }
+  ]);
+
+  await assert.rejects(findSilentMembers(guild), /Gestionar hilos/);
+});
+
+test("purgar reports missing channel permissions instead of a generic scan error", async () => {
+  const channel = createChannel("privado", ChannelType.GuildText);
+  channel.permissionsFor = () => ({
+    has: (permission) => permission !== PermissionFlagsBits.ReadMessageHistory
+  });
+  const guild = makeGuild([channel], [
+    { id: "silent", user: { bot: false } }
+  ]);
+  guild.members.me.permissions = { has: () => true };
+  const replies = [];
+
+  await purgar.execute({
+    guild,
+    guildId: "guild",
+    user: { id: "requester" },
+    member: { roles: { cache: new Set([config.roles.admin500kg]) } },
+    inGuild: () => true,
+    async deferReply() {},
+    async editReply(payload) {
+      replies.push(payload);
+    }
+  });
+
+  assert.match(replies[0], /Leer historial de mensajes/);
+  assert.match(replies[0], /No se baneó a nadie/);
 });
 
 test("purgar command is available to 500kg and denies other roles", async () => {

@@ -65,7 +65,7 @@ module.exports = defineCommand({
       console.error(`${TAG} ⚠️ ${err.message}`);
       await editDeferredReply(
         interaction,
-        "❌ No pude revisar todo el historial disponible. No se baneó a nadie; revisá los permisos del bot en los canales y threads.",
+        `❌ No pude revisar todo el historial disponible. ${err.message} No se baneó a nadie; corregí esos permisos y probá de nuevo.`,
         TAG
       );
       return;

@@ -3,6 +3,7 @@ const config = require("../config");
 const store = require("../lib/store");
 const { singleFlight } = require("../utils/async");
 const { getTextChannel } = require("../utils/discord");
+const { fetchAllGuildMembers } = require("./guildMembers");
 
 const TAG = "🎭 [autoroles]";
 const MESSAGE_LAYOUT_VERSION_KEY = "_roleMessageLayoutVersion";
@@ -240,8 +241,7 @@ async function findExistingMessages(client, channel) {
 
 async function ensureMemberCache(guild) {
   if (!guild) return;
-  if (guild.members.cache.size >= guild.memberCount) return;
-  await guild.members.fetch();
+  await fetchAllGuildMembers(guild);
 }
 
 async function rebuildMessageIfRequested(message, requested, forgetMessage) {
